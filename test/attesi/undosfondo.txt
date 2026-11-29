@@ -1,0 +1,4 @@
+prima: sfondo nel piano: true | Xe X: true
+Xto: sfondo nel piano: false | Xe X: -
+dopo X: sfondo nel piano: true | Xe X: true
+errori: 0

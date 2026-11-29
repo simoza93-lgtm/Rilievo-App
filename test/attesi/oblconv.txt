@@ -1,0 +1,2 @@
+{"dopoUnAXmento":{"misura":7.91,"viene":7.91,"avvisi":[]},"dopoDue":{"viene":7.91,"avvisi":[]}}
+errors []

@@ -1,0 +1,4 @@
+app aperta con rete: true
+Xlo: senza rete, copia buona, l'app si apre: true
+errore 500: dopo, senza rete, l'app si apre: true
+rete lenta: app aperta in meno di 8 X: true

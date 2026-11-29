@@ -557,9 +557,12 @@ function apAnchors(pl, T, runs) {
 function placeAps(pl) {
   const T = topo(pl), runs = runsOf(pl, T), keys = new Set(runs.map(r => r.key)), ids = new Set();
   T.oinfo.forEach(J => { keys.add(oKey(J.w, 1)); keys.add(oKey(J.w, -1)); });
-  pl.walls.forEach(w => (w.ap || []).forEach(ap => ids.add(ap.id)));
+  const wOf = new Map(), runK = new Map(runs.map(r => [r.key, r]));
+  pl.walls.forEach(w => (w.ap || []).forEach(ap => { ids.add(ap.id); wOf.set(ap.id, w); }));
   let lost = 0;
-  pl.walls.forEach(w => (w.ap || []).forEach(ap => { if (ap.pos && (!keys.has(ap.pos.k) || (ap.pos.prev && !ids.has(ap.pos.prev)))) { delete ap.pos; lost++; } }));
+  // il vano «prima» deve restare sullo stesso lato: se è stato portato su un altro muro la parziale non vale più
+  const prevFuori = ap => { const r = ap.pos.prev && runK.get(ap.pos.k); return !!r && !r.walls.includes(wOf.get(ap.pos.prev)); };
+  pl.walls.forEach(w => (w.ap || []).forEach(ap => { if (ap.pos && (!keys.has(ap.pos.k) || (ap.pos.prev && !ids.has(ap.pos.prev)) || prevFuori(ap))) { delete ap.pos; lost++; } }));
   const A = apAnchors(pl, T, runs);
   pl.walls.forEach(w => { const I = T.info.get(w.id); if (!I) return;
     (w.ap || []).forEach(ap => { const a = A.get(ap.id); if (!a || a.src === 'd') return; const n = T.N.get(a.n); if (!n) return;
@@ -581,7 +584,8 @@ function placeAps(pl) {
     // posizione solo proposta: se il muro si è accorciato l'apertura rientra
     const Lu = luce(I); aps.forEach(ap => { if (!ap.dp || S.get(ap.id) != null) return; let l = num(ap.l); const d = num(ap.d); if (!(l > 0) || !isFinite(d)) return;
       if (ap.lp && l > Lu && Lu > 0.1) { l = Math.floor(Lu * 100) / 100; ap.l = fN(l); }
-      const d2 = Math.min(Math.max(d, 0), Math.max(0, Lu - l)); if (Math.abs(d2 - d) > 1e-4) ap.d = fN(r4(d2)); }); });
+      const inc = incOk(ap, I.t), rs = inc ? risOf(ap) : 0, l2 = inc ? num(ap.l2) : l;   // incassata: anche la parte larga deve stare nel muro
+      const d2 = inc && l2 <= Lu ? Math.min(Math.max(d, rs), Math.max(rs, Lu - l2 + rs)) : Math.min(Math.max(d, 0), Math.max(0, Lu - l)); if (Math.abs(d2 - d) > 1e-4) ap.d = fN(r4(d2)); }); });
   // posizione (e larghezza) solo proposte: se il muro si è accorciato con le misure, l'apertura rientra nel muro invece di sparire
   let fit = 0;
   pl.walls.forEach(w => { const I = T.info.get(w.id); if (!I) return; const L = I.len - I.da - I.db;
@@ -1061,7 +1065,7 @@ function syncVarchi(pl) {
     const f = find(st.id); if (!varcoOn(st)) { if (f) drop(f, false); return; }
     const V = varcoWall(pl, st); if (!V) { if (f) drop(f, true); return; }
     const {w, I} = V, b = stP(st).bLast, l = f && !f.ap.lp ? num(f.ap.l) : b;
-    if (f && f.w === w && f.ap.pos) {   // posizione del varco misurata: è la scala che si allinea al varco
+    if (f && f.w === w && (f.ap.pos || !f.ap.dp)) {   // posizione del varco misurata (parziale o distanza scritta): è la scala che si allinea al varco
       const c = axC(I.a, I.H) + I.da + num(f.ap.d) + l / 2, dl = c - V.cx;
       if (Math.abs(dl) > 1e-4) { if (I.H) st.x = r4(num(st.x) + dl); else st.y = r4(num(st.y) + dl); anchorStair(pl, st); ch = true; }
       return; }
@@ -1219,7 +1223,7 @@ function solve(pl, extKeys) {
     let acc = [], sol = solveWith(B, acc);
     ordered.filter(c => c.X === isX).forEach(c => {
       const cand = acc.concat([c]), s2 = solveWith(B, cand);
-      if (cand.every(q => Math.abs(s2[q.j] - s2[q.i] - q.val) <= 0.005)) { acc = cand; sol = s2; } else rejected.add(c.k);
+      if (cand.every(q => Math.abs(s2[q.j] - s2[q.i] - q.val) <= 0.002)) { acc = cand; sol = s2; } else rejected.add(c.k);
     });
     return {sol, acc};
   };
@@ -1239,7 +1243,7 @@ function solve(pl, extKeys) {
     ordered.slice(0, cut).forEach(c => { marks.filter(m => !m.done && m.p < (oPos.has(c.k) ? oPos.get(c.k) : -1)).sort((u, v) => u.p - v.p).forEach(m => { m.done = true; seq.push(m); }); seq.push(c); });
     marks.filter(m => !m.done).sort((u, v) => u.p - v.p).forEach(m => seq.push(m)); ordered.slice(cut).forEach(c => seq.push(c));
     let accX = [], accY = [], pend = [];
-    const fits = (B, list) => { const s2 = solveWith(B, list); return list.every(q => Math.abs(s2[q.j] - s2[q.i] - q.val) <= 0.005); };
+    const fits = (B, list) => { const s2 = solveWith(B, list); return list.every(q => Math.abs(s2[q.j] - s2[q.i] - q.val) <= 0.002); };
     const tryObl = () => { for (let again = true; again && pend.length;) { again = false;
       const Bn = base(false, true), Bp = base(true), xs0 = solveWith(Bn.X, accX), ys0 = solveWith(Bn.Y, accY), x1 = solveWith(Bp.X, accX), y1 = solveWith(Bp.Y, accY);
       const take = (D, cs) => { pend = pend.filter(x => x !== D); if (D.w) oblDer.add(D.w.id); const B = base(false);
@@ -1814,7 +1818,7 @@ function liftShape(x0, y0, Wx, Wy, t, side, pw) {
   const walls = [[g1, 0], [along, 0], [along, deep], [0, deep], [0, 0], [g0, 0], [g0, t], [t, t], [t, deep - t], [along - t, deep - t], [along - t, t], [g1, t]].map(q => M(q[0], q[1]));
   const c = 0.05, cab = [[t + c, t + 0.03], [along - t - c, t + 0.03], [along - t - c, deep - t - c], [t + c, deep - t - c]].map(q => M(q[0], q[1]));
   return {walls, cab, cross:[[cab[0], cab[2]], [cab[1], cab[3]]], door:[[M(g0, t * 0.35), M(g0 + w * 0.55, t * 0.35)], [M(g1 - w * 0.55, t * 0.65), M(g1, t * 0.65)]], area:Wx * Wy}; }
-function stairRaw(st, sale) {
+function stairRaw(st, sale, ref) {   // ref: angolo (di un altro tratto) dove far cadere l'origine della scala, per tenere allineati i due tratti di un piano intermedio
   const P = stP(st), {n, n1, n2, b, p} = P, segs = [], nums = [], zig = [], out0 = {};
   // gradini ritoccati a mano (st.ed[k] = [ax, ay, bx, by] nel disegno della scala prima di specchio, rotazione e posizione); la chiocciola no
   const ED = st.tipo !== 'chiocciola' && st.ed ? st.ed : {}, ris = [], bbPts = [];
@@ -1920,7 +1924,7 @@ function stairRaw(st, sale) {
   let bb = [Infinity, Infinity, -Infinity, -Infinity];
   // ingombro dalla forma con i parametri (i gradini ritoccati non spostano la scala)
   bbPts.forEach(q => { const t = T0(q); bb = [Math.min(bb[0], t[0]), Math.min(bb[1], t[1]), Math.max(bb[2], t[0]), Math.max(bb[3], t[1])]; });
-  const dx = (num(st.x) || 0) - bb[0], dy = (num(st.y) || 0) - bb[1], T = q => { const t = T0(q); return [t[0] + dx, t[1] + dy]; };
+  const dx = (num(st.x) || 0) - (ref ? ref[0] : bb[0]), dy = (num(st.y) || 0) - (ref ? ref[1] : bb[1]), T = q => { const t = T0(q); return [t[0] + dx, t[1] + dy]; };
   // dal punto in pianta al disegno della scala (per trascinare i gradini)
   const inv = q => { const x = q[0] - dx, y = q[1] - dy, lx = x * cs + y * sn, ly = -x * sn + y * cs; return [mir ? -lx : lx, ly]; };
   const out = {segs:segs.map(s => ({a:T(s.a), b:T(s.b), dash:s.dash})), zig:zig.map(z => z.map(T)), nums:nums.map(x => ({p:T(x.p), t:x.t, v:x.v ? T0(x.v) : null})),
@@ -1930,7 +1934,7 @@ function stairRaw(st, sale) {
   out.zc = out.zig.length ? out.zig[0][2] : null;
   out.segs = out.segs.filter((sg, i) => !segs[i].ghost);   // i punti d'ingombro non si disegnano
   if (out0.lift) { const L0 = out0.lift; out.lift = {walls:L0.walls.map(T), cab:L0.cab.map(T), cross:L0.cross.map(z => z.map(T)), door:L0.door.map(z => z.map(T)), area:L0.area}; }
-  out.fit = out0.fit || [];
+  out.fit = out0.fit || []; out.bb0 = bb;
   out.ris = ris.map(r => ({k:r.k, j:r.j, a:T(r.A), b:T(r.B), la:r.A, lb:r.B, u:r.u, uw:T0(r.u), ed:r.ed})); out.inv = inv;
   return out;
 }
@@ -1958,7 +1962,7 @@ function stairPrims(st) {
     const sale = st.dir !== 'scende', o = stairRaw(st, sale);
     o.arrs = [mkArrow(sale ? o.path : o.path.slice().reverse(), sale ? 'SALE' : 'SCENDE', sale, o.center, circ)]; return o;
   }
-  const dep = stairRaw(st, true), arr = stairRaw(Object.assign({}, st, {n:st.nA || st.n, a:st.aA || st.a, n1:st.n1A || st.n1, na:st.naA || ''}), false);
+  const dep = stairRaw(st, true), arr = stairRaw(Object.assign({}, st, {n:st.nA || st.n, a:st.aA || st.a, n1:st.n1A || st.n1, na:st.naA || ''}), false, dep.bb0);
   // pieni: la rampa che parte fino al taglio e quella che arriva da sotto oltre il taglio; tratteggiate le altre parti
   // (la rampa che sale oltre 1,40 e quella che arriva sotto il taglio), tolte dove cadono sopra una linea piena
   const solid = dep.segs.filter(x => !x.dash).concat(arr.segs.filter(x => !x.dash));
@@ -2691,10 +2695,11 @@ function recompute() {
   const resnap = () => (pl.dims || []).forEach(d => { if (!d.dg) return; [d.a, d.b].forEach(e => { const n = e.n && pl.nodes.find(k => k.id === e.n); if (!n) return; const x = n.x + (e.dx || 0), y = n.y + (e.dy || 0);
     let best = null, bd = 0.06; (G.walls || []).forEach(wl => wl.pts.forEach(q => { const dd = Math.hypot(q[0] - x, q[1] - y); if (dd < bd) { bd = dd; best = q; } })); if (best) { e.dx = r4(best[0] - n.x); e.dy = r4(best[1] - n.y); } }); });
   const oc = () => [...((G && G.oblCorr) || new Map())].map(([k, v]) => k + v.toFixed(4)).join() + (pl.dims || []).filter(d => d.dg).map(d => [d.a.dx, d.a.dy, d.b.dx, d.b.dy].join()).join()
-    + pl.walls.filter(w => isObl(w) && String(w.rient || '').trim()).map(w => { const F = G && G.oblFace && G.oblFace.get(w.id); return F ? F.fd.map(v => v.toFixed(4)).join() : ''; }).join();
+    + pl.walls.filter(w => isObl(w) && String(w.rient || '').trim()).map(w => { const F = G && G.oblFace && G.oblFace.get(w.id); return F ? F.fd.map(v => v.toFixed(4)).join() : ''; }).join()
+    + (pl.walls.some(isObl) ? pl.nodes.map(n => n.x.toFixed(4) + ',' + n.y.toFixed(4)).join(';') : '');   // con un muro obliquo gli estremi delle facce dipendono da dove stanno i nodi: si ripete finché non si fermano
   for (let k = 0; k < 6; k++) {
     const oc0 = oc(); undoDm(pl); solve(pl, ext); applyDm(pl); placeAps(pl); G = geometry(pl); resnap();
-    const ne = new Set(G.runs.filter(r => r.ext).map(r => r.key)), oblOk = !(pl.walls.some(w => isObl(w) && (num(w.mis) > 0 || oblChain(pl, w))) || (pl.dims || []).some(d => d.dg && num(d.v) > 0) || pl.walls.some(w => isObl(w) && String(w.rient || '').trim())) || oc() === oc0;
+    const ne = new Set(G.runs.filter(r => r.ext).map(r => r.key)), oblOk = !(pl.walls.some(isObl) || (pl.dims || []).some(d => d.dg && num(d.v) > 0)) || oc() === oc0;
     if (ne.size === ext.size && [...ne].every(x => ext.has(x)) && oblOk) break;
     ext = ne;
   }
@@ -3839,7 +3844,8 @@ function dropGhost(gh) {
   pushUndo();
   let ap = gh.ap;
   // posizione e larghezza restano proposte finché non scrivi le parziali e la larghezza misurate
-  if (ap) { pl.walls.forEach(w => { w.ap = (w.ap || []).filter(x => x !== ap); }); ap.d = f2(gh.d); delete ap.pos; ap.dp = true; }
+  if (ap) { const prima = pl.walls.find(w => (w.ap || []).includes(ap)); if (prima !== gh.w) delete ap.lw;   // altro muro: la parte larga di un'incassata torna verso la stanza
+    pl.walls.forEach(w => { w.ap = (w.ap || []).filter(x => x !== ap); }); ap.d = f2(gh.d); delete ap.pos; ap.dp = true; }
   else { const df = AP_KIND[gh.tipo] || DEF_AP[gh.tipo]; ap = {id:uid(), tipo:df.tipo || gh.tipo, d:f2(gh.d), l:df.l, h:df.h || '', dav:df.dav || '', inv:false, dp:true, lp:true};
     if (df.pt) ap.pt = df.pt;
     if (df.inc) { ap.inc = df.inc; ap.l2 = fN(num(df.l) + 0.40); ap.l2p = true; } }
@@ -3882,11 +3888,11 @@ function sezScale(c, plans) {
         if (iv.length) { iv.forEach(x => pareti.push(x)); if (iv.length > 1) { const s = iv.slice().sort((a, b) => a[0] - b[0]); vuoti.push([s[0][1], s[s.length - 1][0]]); } } }
       if (st.tipo === 'lift') return; }
     const dir = st.dir || 'sale', flights = [];
-    const volo = (stx, sale) => { const Pr = stairRaw(stx, sale), n = stP(stx).n, a = stP(stx).a, pp = stP(stx).p, sup = sale ? up : me, inf = sale ? me : dn;
+    const volo = (stx, sale, ref) => { const Pr = stairRaw(stx, sale, ref), n = stP(stx).n, a = stP(stx).a, pp = stP(stx).p, sup = sale ? up : me, inf = sale ? me : dn;
       const z0 = sale ? me.zf : (dn ? dn.zf : me.zf - n * a), top = sale ? (up ? up.zf : me.zf + n * a) : me.zf; flights.push({Pr, n, pp, z0, ra:(top - z0) / n, sup, zcl:inf ? inf.zc : me.zf - me.sol}); };
     if (dir === 'sale' || dir === 'inter') volo(st, true);
     if (dir === 'scende') volo(st, false);
-    if (dir === 'inter') volo(Object.assign({}, st, {n:st.nA || st.n, a:st.aA || st.a, n1:st.n1A || st.n1, na:st.naA || ''}), false);
+    if (dir === 'inter') volo(Object.assign({}, st, {n:st.nA || st.n, a:st.aA || st.a, n1:st.n1A || st.n1, na:st.naA || ''}), false, flights[0] && flights[0].Pr.bb0);
     flights.forEach(f => { const rs = f.Pr.ris || [], cross = rs.map(r => { const a = r.a, b = r.b, d = b[H ? 1 : 0] - a[H ? 1 : 0];
         if (Math.abs(d) < 1e-6) return null;   // alzata parallela alla linea
         const t = (pv - a[H ? 1 : 0]) / d; return t >= 0 && t <= 1 ? a[ax] + t * (b[ax] - a[ax]) : null; });
@@ -4247,7 +4253,7 @@ async function bgLoad(file) {
     const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88)), id = uid();
     await bgPut({id, ril:R.id, blob});
-    pushUndo(); undemo(); if (pl.bg) bgDel(pl.bg.id).catch(() => {});
+    pushUndo(); undemo();   // il vecchio sfondo resta nell'archivio: «Annulla» deve poterlo riavere
     // prima posa: larga quanto l'80% della vista, al centro (poi si porta in scala con due punti)
     const vw = ui.W / ui.view.s * 0.8, m = vw / cv.width, ox = WX(ui.W * 0.1), oy = WY(ui.H / 2) + cv.height * m / 2;
     pl.bg = {id, pw:cv.width, ph:cv.height, ox:r4(ox), oy:r4(oy), m, rot:0, op:0.5, hide:false, lock:false};
@@ -5004,7 +5010,7 @@ document.addEventListener('click', e => {
   if (ui.sel && ui.sel.k === 'bg') { const idb = e.target.id, bg = piano().bg;
     if (idb === 'bBgGal') { $('#fBgGal').click(); return; }
     if (idb === 'bBgCam') { $('#fBgCam').click(); return; }
-    if (bg && idb === 'bBgDel') { if (!confirm('Eliminare la planimetria di sfondo di questo piano?')) return; pushUndo(); bgDel(bg.id).catch(() => {}); delete piano().bg; ui.bgCal = null; ui.bgMove = false; save(); draw(); renderSide(); return; }
+    if (bg && idb === 'bBgDel') { if (!confirm('Eliminare la planimetria di sfondo di questo piano?')) return; pushUndo(); delete piano().bg; ui.bgCal = null; ui.bgMove = false; save(); draw(); renderSide(); return; }
     if (bg && idb === 'bBgCal') { ui.bgCal = ui.bgCal ? null : {a:null}; ui.bgMove = false; renderSide(); draw(); if (ui.bgCal) toast('Tocca il primo punto di cui conosci la distanza (per esempio l\'estremo di una parete quotata).'); return; }
     if (bg && idb === 'bBgMove') { ui.bgMove = !ui.bgMove; ui.bgCal = null; renderSide(); return; }
     const rr = {bBgL90:-90, bBgR90:90, bBgL:-0.5, bBgR:0.5}[idb]; if (bg && rr) { pushUndo(); undemo(); bgRotate(bg, rr); save(); draw(); renderSide(); return; } }
@@ -5038,7 +5044,7 @@ document.addEventListener('click', e => {
     else if ((idv === 'fvPrev' || idv === 'fvNext') && f) { const L = fotoOrder(), i = L.findIndex(x => x.id === fid), j = (i + (idv === 'fvNext' ? 1 : -1) + L.length) % L.length; openFoto(L[j].id); }
     else if (idv === 'fvDl' && f) saveBlob(fotoName(f, 1).replace(/_01\./, '_' + f.id + '.'), f.blob);
     else if (idv === 'fvDel' && f && confirm('Eliminare questa foto? Non si potrà recuperare.')) { fDel(f.id).catch(() => {}); ui.fotos = ui.fotos.filter(x => x !== f); save(); closeFoto(); if (tab === 'foto') renderFotoTab(); else if (tab === 'prj') prjFoto(); else draw(); }
-    else if (idv === 'fvPlan' && f) { const i = fPiano(f); if (i >= 0) { R.cur = i; tab = 'pianta'; ui.sel = null; closeFoto(); ui.hlFoto = f.id; render();
+    else if (idv === 'fvPlan' && f) { const i = fPiano(f); if (i >= 0) { if (i !== R.cur) { ui.undo = []; ui.redo = []; } R.cur = i; tab = 'pianta'; ui.sel = null; closeFoto(); ui.hlFoto = f.id; render();
       const q = pinPos(piano(), f); if (q) { ui.view.x = q[0] - ui.W / 2 / ui.view.s; ui.view.y = q[1] - ui.H / 2 / ui.view.s; draw(); } setTimeout(() => { if (ui.hlFoto === f.id) { ui.hlFoto = null; if (tab === 'pianta') draw(); } }, 2500); } }
     return; }
   if (e.target.id === 'bMoreFoto') { ui.fotoPt = ui.morePt; $('#fCam').click(); return; }
@@ -5115,15 +5121,15 @@ document.addEventListener('click', e => {
       const fl = f => ({n:f.n, a:f.a, n1:f.n1});
       let made = 0, nw = 0, prev = scs;
       const step = (ti, dir, vals) => { const tp = R.piani[ti]; let o = (tp.stairs || []).find(x => x.link === scs.link);
-        if (o) { if (dir === 'inter' && o.dir === 'scende') { Object.assign(o, {dir:'inter', nA:o.n, aA:o.a, n1A:o.n1}); made++; } return o; }
-        o = Object.assign({}, scs, {id:uid(), dir, anc:null, nA:'', aA:'', n1A:''}, vals); { const o1 = orgOf(pl), o0 = orgOf(tp); o.x = r4(num(scs.x) + o1[0] - o0[0]); o.y = r4(num(scs.y) + o1[1] - o0[1]); } if (scs.ed) o.ed = JSON.parse(JSON.stringify(scs.ed)); made++;
+        if (o) { if (dir === 'inter' && o.dir === 'scende') { Object.assign(o, {dir:'inter', nA:o.n, aA:o.a, n1A:o.n1, naA:o.na || ''}); made++; } return o; }
+        o = Object.assign({}, scs, {id:uid(), dir, anc:null, nA:'', aA:'', n1A:'', naA:''}, vals); { const o1 = orgOf(pl), o0 = orgOf(tp); o.x = r4(num(scs.x) + o1[0] - o0[0]); o.y = r4(num(scs.y) + o1[1] - o0[1]); } if (scs.ed) o.ed = JSON.parse(JSON.stringify(scs.ed)); made++;
         if (vano.length) nw += copyWalls(pl, tp, vano);
         (tp.stairs = tp.stairs || []).push(o); anchorStair(tp, o); return o; };
       if (!up) step(last, 'sale', fl(scs));
       else for (let ti = R.cur + 1; ti <= last; ti++) {
         const top = ti === R.piani.length - 1 || ti === last && id === 'bLinkS';
         // il tratto che arriva qui è quello che parte dal piano sotto; il nuovo tratto che parte riprende quelle misure (piano tipo)
-        prev = step(ti, top ? 'scende' : 'inter', top ? fl(prev) : Object.assign(fl(prev), {nA:prev.n, aA:prev.a, n1A:prev.n1}));
+        prev = step(ti, top ? 'scende' : 'inter', top ? fl(prev) : Object.assign(fl(prev), {nA:prev.n, aA:prev.a, n1A:prev.n1, naA:prev.na || ''}));
       }
       save();
       toast(made ? (scs.tipo === 'lift' ? 'Ascensore riportato' : 'Scala riportata') + (made > 1 ? ' su ' + made + ' piani' : ' in «' + R.piani[last].nome + '»') + (nw ? ', con i muri del vano senza misure' : '') + '. Cancella i muri che in un piano non ci sono.' : scs.tipo === 'lift' ? 'L\'ascensore c\'è già.' : 'La scala c\'è già.');
@@ -5329,7 +5335,7 @@ $('#fImp').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const zip = /\.zip$/i.test(f.name) || /zip/.test(f.type); if (zip) velo('Apro il pacchetto…');
     const p = zip ? await apriPacchetto(f) : null, d = p ? p.d : JSON.parse(await f.text()); velo(null);
-    if (!d.piani || !d.piani.length || !d.piani[0].walls) throw new Error('non è un rilievo di questa app');
+    if (!Array.isArray(d.piani) || !d.piani.length || !d.piani.every(x => x && Array.isArray(x.walls) && Array.isArray(x.nodes))) throw new Error('non è un rilievo di questa app (o un piano è incompleto)');
     const n = Object.assign(blank(), d); n.opt = Object.assign(blank().opt, d.opt || {}); n.cur = 0; n.demo = false;
     if (!n.id || arcIndex().some(x => x.id === n.id)) { if (n.id && !confirm('«' + (d.nome || f.name) + '» è già nel menu. Aggiungerlo come copia?\n(Annulla per non importarlo)')) return; n.id = uid(); }
     if (p) { velo('Copio foto e sfondi…'); try { await salvaAllegati(p, n); } catch (err) { await fDelRil(n.id); throw err; } velo(null); }

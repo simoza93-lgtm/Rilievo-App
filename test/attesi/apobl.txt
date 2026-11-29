@@ -52,7 +52,7 @@
  "ultimaGiusta": [],
  "script": {
   "Xa": 5,
-  "angolo": "14.03"
+  "angolo": "14.04"
  },
  "Xta": {
   "parteLarga": true,
@@ -96,7 +96,7 @@
   "XzaRX": "d"
  },
  "Xlo": {
-  "faccia": 3.921,
+  "faccia": 3.922,
   "dopo": 3.921,
   "avvisi": [
    "Muro X (Xrale): ultima Xe Xa 1,00 m, dal X viene 1,92 m (+92 cm). CXa le Xi e le Xze dei vani di questo muro."

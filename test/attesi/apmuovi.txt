@@ -1,0 +1,2 @@
+{"varco":{"d":"1,7","x":2},"varcoScritto":{"d":"0,50","x":0.8},"Xta":{"lwPrima":1,"stanza":1,"sulMuroAlto":true,"lwDopo":-1,"stanzaDopo":-1,"largaVersoStanza":true},"Xi":{"a1":"0,8","a2":"3","dopo":{"a1sulMuroAlto":true,"a2":"3","a2Pos":false}},"X":{"sulObliquo":true,"d":"0,2","errori":[]}}
+errors []

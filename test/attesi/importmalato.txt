@@ -1,0 +1,6 @@
+X nulle: X X nel menu 1 | errori all'Xzione 0 | dopo Xura: errori 0 | menu Xe true
+   Xella: File non valido: non è un X di questa app (o un piano è Xeto)
+X piano senza muri: X X nel menu 0 | errori all'Xzione 0 | dopo Xura: errori 0 | menu Xe true
+   Xella: File non valido: non è un X di questa app (o un piano è Xeto)
+X piano vuoto: X X nel menu 0 | errori all'Xzione 0 | dopo Xura: errori 0 | menu Xe true
+cur fuori: X X nel menu 1 | errori all'Xzione 0 | dopo Xura: errori 0 | menu Xe true

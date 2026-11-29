@@ -1,0 +1,4 @@
+prima: X Piano terra (piano grande) | p2 Piano primo (piano X)
+aperto: tab pianta, piano Piano primo
+dopo X: X Piano terra (piano grande) | p2 Piano primo (piano X)
+errori: 0

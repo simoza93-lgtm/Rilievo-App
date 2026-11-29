@@ -1,0 +1,2 @@
+{"piano1":{"dir":"inter","na":"5,6,7","naA":"5,6,7","rampeAlzate":[5,6,7],"rampeArrivo":[5,6,7]},"piano2":{"dir":"scende","na":"5,6,7"},"Xti":{"rot0":{"primaAlzata":[2,1],"dallaPrima":2.57},"rot90":{"primaAlzata":[6.05,1],"dallaPrima":2.57},"rot180":{"primaAlzata":[2.9,5.05],"dallaPrima":2.57},"rot270":{"primaAlzata":[2,1.9],"dallaPrima":2.57}}}
+errors []

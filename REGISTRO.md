@@ -9,6 +9,22 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - **Nome della sezione:** nello script e nel nome del file si legge «A-A» (prima «AA»).
 - Prova nuova: `test/sezione8.js`.
 
+## 29 novembre 2026 — Caccia ai bug: misure, aperture e scale
+- **Muro obliquo:** dopo aver scritto una misura il disegno non resta più 5 cm fuori finché non lo ridisegni (e sparisce l'avviso falso «Le misure non tornano»).
+- **Misure vicine:** se scrivi due lati opposti che differiscono di 1 cm (es. 9,40 e 9,41), la prima misura bloccata non si sposta più: la seconda resta non applicata, come già succedeva da 2 cm in su.
+- **Scala attorno all'ascensore riportata sui piani:** le alzate per rampa scritte (es. 5,6,7) si copiano anche al piano intermedio.
+- **Varco di scala:** la distanza scritta a mano non viene più rimessa dall'app.
+- **Finestra o porta incassata spostata su un altro muro:** la parte larga torna verso la stanza. **Vano spostato su un altro muro:** il vano misurato dopo non salta più (compare l'avviso «ricontrolla le parziali»).
+- **Scala che sale e scende con alzate diverse, ruotata:** il tratto che arriva parte dallo stesso punto del tratto che parte (anche nelle sezioni).
+- **Incassata in fondo a un muro obliquo:** niente errore «esce dal muro» su una misura solo proposta.
+- Prove nuove: `oblconv`, `bloccata`, `scale2`, `apmuovi`. `apobl` cambia di 1 mm (angolo 14,03 → 14,04): è l'effetto voluto del calcolo che ora converge fino in fondo.
+
+## 29 novembre 2026 — Sicurezza dei dati: annulla, sfondi, importazione, uso senza rete
+- **«Mostra in pianta» da una foto di un altro piano:** prima «Annulla» copiava il disegno del piano che avevi toccato sopra l'altro piano (perso). Ora cambiando piano da lì la pila di «Annulla» si svuota, come con gli altri cambi di piano. Prova `undopiano.js`.
+- **Sfondo eliminato o sostituito, poi «Annulla»:** l'immagine veniva cancellata subito dall'archivio e non tornava più. Ora resta nell'archivio. Prova `undosfondo.js`.
+- **«Importa» un file con un piano incompleto:** diceva «File non valido» ma il rilievo rotto restava nel menu. Ora viene rifiutato prima di salvarlo. Prova `importmalato.js`.
+- **Uso senza rete (`sw.js`):** una risposta d'errore del sito (o rete lentissima in cantiere) non sostituisce più la copia buona dell'app; con rete assente o lenta (4 secondi) si apre la copia salvata. Prova `swerrore.js`.
+
 ## 28 novembre 2026 — Sezioni: aperture incassate (a scalino e strombate)
 - **In proiezione:** se la parte larga di una finestra o porta incassata guarda verso la linea di sezione, si vede il vano largo con quello stretto dentro (la strombatura). Se guarda dall'altra parte si vede solo il vano stretto, come nella realtà.
 - **Nel taglio:** se la linea passa nella parte larga (non nella luce stretta), il muro è aperto solo per la profondità della parte larga: a scalino costante, strombata sempre meno profonda verso il fianco. Vale anche nello script AutoCAD.

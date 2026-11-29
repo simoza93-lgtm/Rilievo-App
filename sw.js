@@ -6,9 +6,11 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r, {cache:'no-cache'}).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
-      .catch(() => caches.match('./index.html')));
+    // rete lenta o pagina d'errore: dopo 4 secondi (o subito se il sito risponde male) si apre la copia salvata; la copia buona non si sovrascrive con un errore
+    const rete = fetch(r, {cache:'no-cache'}).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); } return res; }), lenta = new Promise(ok => setTimeout(ok, 4000, null));
+    e.waitUntil(rete.catch(() => {}));
+    e.respondWith(Promise.race([rete, lenta]).then(res => (res && res.ok) ? res : caches.match('./index.html').then(h => h || res || rete)).catch(() => caches.match('./index.html')));
     return;
   }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })));
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; })));
 });
