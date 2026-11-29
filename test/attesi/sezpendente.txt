@@ -1,0 +1,2 @@
+{"primoPunto":[1,1],"dopoSXa":null,"XDopoSXa":{"n":0,"sezA":[6,4]},"altroRilievo":null,"XAltroRilievo":0}
+errors []

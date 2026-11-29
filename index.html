@@ -2672,7 +2672,7 @@ function load() {
   return (id && arcGet(id)) || (arcIndex()[0] && arcGet(arcIndex()[0].id)) || null;
 }
 function updExpBadge() { const b = $('#bExp'); if (b) { b.classList.toggle('dirty', !!R.unexp && !R.demo); b.title = R.unexp && !R.demo ? 'Ci sono modifiche non ancora esportate' : ''; } const c = $('#curName'); if (c) c.textContent = tab === 'home' ? '' : tab === 'cfg' ? '· impostazioni' : R.demo ? '· esempio' : '· ' + (R.nome || 'senza nome'); }
-function openRilievo(r) { clearTimeout(tSave); if (!R.demo) arcPut(R); R = r; ui.sel = null; ui.undo = []; ui.redo = []; ui.fitted = false; vai('prj'); try { localStorage.setItem('rilievo-corrente', r.id); } catch (e) {} }
+function openRilievo(r) { clearTimeout(tSave); if (!R.demo) arcPut(R); R = r; ui.sel = null; ui.sezA = null; ui.undo = []; ui.redo = []; ui.fitted = false; vai('prj'); try { localStorage.setItem('rilievo-corrente', r.id); } catch (e) {} }
 const quando = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}); };
 window.addEventListener('beforeunload', e => { clearTimeout(tSave); if (!R.demo) arcPut(R); if (R.unexp && !R.demo) { e.preventDefault(); e.returnValue = ''; } });
 function undemo() { if (R.demo) { R.demo = false; R.id = uid(); R.nome = R.nome === 'Esempio' ? 'Esempio (modificato)' : R.nome; } }
@@ -5024,7 +5024,7 @@ document.addEventListener('click', e => {
   const dq = e.target.closest('[data-dim]'); if (dq) { ui.placeDim = ui.placeDim === true ? false : true; ui.dimA = null; ui.dimHover = null; ui.place = null; ui.placeSc = false; ui.placeFoto = false; ui.placeNord = false; ui.ghost = null; updTools(); draw();
     if (ui.placeDim) toast('Quota: tocca il filo di partenza e quello di arrivo (facce o spigoli dei muri, spallette dei vani); tenendo premuto vedi dove si aggancia. Poi scrivi la misura.'); return; }
   if (e.target.closest('[data-ap],[data-sc],[data-foto],[data-nord],[data-nt]') && ui.placeDim) { ui.placeDim = false; ui.dimA = null; ui.dimHover = null; }
-  const md = e.target.closest('[data-mode]'); if (md) { ui.bgCal = null; ui.bgMove = false; ui.winA = null; ui.winArm = false; ui.placeDim = false; ui.dimA = null; ui.dimHover = null; ui.place = null; ui.placeSc = false; ui.placeNord = false; ui.morePt = null; showMore(); ui.ghost = null; ui.mode = md.dataset.mode; if (md.dataset.tw) ui.newType = md.dataset.tw; if (ui.sel && ui.sel.k === 'bg') ui.sel = null; updTools(); draw(); renderSide();
+  const md = e.target.closest('[data-mode]'); if (md) { ui.sezA = null; ui.bgCal = null; ui.bgMove = false; ui.winA = null; ui.winArm = false; ui.placeDim = false; ui.dimA = null; ui.dimHover = null; ui.place = null; ui.placeSc = false; ui.placeNord = false; ui.morePt = null; showMore(); ui.ghost = null; ui.mode = md.dataset.mode; if (md.dataset.tw) ui.newType = md.dataset.tw; if (ui.sel && ui.sel.k === 'bg') ui.sel = null; updTools(); draw(); renderSide();
     if (ui.mode === 'linea') toast('Linea: trascina la penna da dove parti a dove arrivi. Si aggancia a spigoli, estremi e incroci (quadratino blu) e va dritta in orizzontale o in verticale. Poi scrivi la lunghezza.');
     if (ui.mode === 'paral') { ui.parSrc = null; toast('Parallela: tocca la linea da cui partire (es. la linea di terra), poi tocca dal lato dove va e scrivi la distanza. Puoi farne altre dalla stessa linea.'); }
     if (ui.mode === 'taglia') toast('Taglia: tocca il pezzo di linea da togliere; si taglia fino agli incroci con le altre linee.');

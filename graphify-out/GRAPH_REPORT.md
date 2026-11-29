@@ -1,17 +1,17 @@
 # Graph Report - Rilievo-App  (2026-11-29)
 
 ## Corpus Check
-- 117 files · ~169,201 words
+- 119 files · ~171,467 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .webmanifest 1, .dxf 1)
 
 ## Summary
-- 421 nodes · 431 edges · 105 communities (9 shown, 96 thin omitted)
+- 426 nodes · 436 edges · 108 communities (10 shown, 98 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.75)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6c85a47a`
+- Built from commit: `b50d16b5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -110,7 +110,7 @@
 - sezione7.js
 - oblconv.js
 - apmuovi.js
-- portastrombata.js
+- swerrore.js
 - ringhiera.js
 - bloccata.js
 - multi.js
@@ -120,10 +120,13 @@
 - sezione5.js
 - undopiano.js
 - undosfondo.js
-- spuntiobl.js
+- fuzz.js
+- scrobl.js
+- sezpendente.js
+- superfici2.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `playwright` - 110 edges
+1. `playwright` - 112 edges
 2. `Architettura del codice in index.html` - 8 edges
 3. `Importa DXF (tappe 1-3 e scale a righe singole)` - 5 edges
 4. `Muri obliqui (tappe 1-4)` - 5 edges
@@ -154,7 +157,7 @@
 - **Muri obliqui e correzioni collegate** — registro_muri_obliqui, registro_diagonali_fuori_squadra, registro_sistema_inclinando, registro_script_quote_obliqui [INFERRED 0.85]
 - **Famiglia scale e ascensore** — registro_scale_ascensore, registro_scale_pianerottoli, registro_gradini_ritoccati [INFERRED 0.85]
 
-## Communities (105 total, 96 thin omitted)
+## Communities (108 total, 98 thin omitted)
 
 ### Community 1 - "playwright"
 Cohesion: 0.15
@@ -181,27 +184,31 @@ Cohesion: 0.40
 Nodes (4): Before you write, Levels, Ponytail, The smallest complete change
 
 ### Community 16 - "run.js"
-Cohesion: 0.05
-Nodes (27): { chromium }, fs, OUT, path, { chromium }, fs, OUT, path (+19 more)
+Cohesion: 0.04
+Nodes (35): { chromium }, fs, OUT, path, { chromium }, fs, OUT, path (+27 more)
 
 ### Community 18 - "dxf2.js"
 Cohesion: 0.28
 Nodes (5): casa(), { chromium }, LW(), LY, rc()
 
 ### Community 82 - "pacchetto.js"
-Cohesion: 0.06
-Nodes (20): { chromium }, fs, OUT, { chromium }, fs, OUT, { chromium }, fs (+12 more)
+Cohesion: 0.20
+Nodes (5): { chromium }, fs, OUT, path, zlib
+
+### Community 94 - "swerrore.js"
+Cohesion: 0.22
+Nodes (7): { chromium }, fs, http, path, ROOT, srv, TIPI
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `sw.js service worker`, `Pubblicazione GitHub Pages da main`, `Simone (geometra, utente non programmatore)`, `DXF: riconoscimento porte, finestre e varchi`, `Gradini ritoccati a mano` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 279 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **96 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 282 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **98 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `playwright` connect `playwright` to `sezione.js`, `Configurazione npm e test`, `impostazionipiani.js`, `ext3.js`, `anta3.js`, `Prova apfit.js`, `anta.js`, `Prova balc.js`, `filo3.js`, `Prova balc3.js`, `run.js`, `Prova boxporta.js`, `dxf2.js`, `mano.js`, `obliqui.js`, `Prova ext1.js`, `Prova ext2.js`, `bg.js`, `incassata.js`, `full.js`, `incrocio.js`, `orto.js`, `Prova layer.js`, `Prova lift.js`, `pianer.js`, `sezione2.js`, `linea.js`, `balc2.js`, `inclina.js`, `split2.js`, `nodi.js`, `Prova p4.js`, `Prova p5.js`, `Prova paral.js`, `allinea.js`, `mn.js`, `ang2.js`, `apobl.js`, `piani.js`, `dx.js`, `pilastro.js`, `Prova scasc.js`, `Prova scheda.js`, `quotefuori.js`, `pop.js`, `scalepan.js`, `sagoma.js`, `scheda2.js`, `shot38.js`, `eliminaambiente.js`, `Prova taglia.js`, `scp.js`, `Prova win4.js`, `totali.js`, `shot37.js`, `gradini.js`, `tbar.js`, `shot41.js`, `shot35.js`, `shot39.js`, `split.js`, `zoom.js`, `ang.js`, `bk.js`, `diagonali.js`, `dxf.js`, `linee.js`, `grafica.js`, `porte.js`, `scalegr.js`, `selsing.js`, `zoomambiente.js`, `rot.js`, `pacchetto.js`, `spessore.js`, `gnporta.js`, `spostapiani.js`, `spostasel.js`, `sezione3.js`, `sezione6.js`, `sezione4.js`, `sezione7.js`, `oblconv.js`, `apmuovi.js`, `portastrombata.js`, `ringhiera.js`, `bloccata.js`, `multi.js`, `scale2.js`, `sezione9.js`, `solai.js`, `sezione5.js`, `undopiano.js`, `undosfondo.js`, `spuntiobl.js`?**
-  _High betweenness centrality (0.716) - this node is a cross-community bridge._
+- **Why does `playwright` connect `playwright` to `sezione.js`, `Configurazione npm e test`, `impostazionipiani.js`, `ext3.js`, `anta3.js`, `Prova apfit.js`, `anta.js`, `Prova balc.js`, `filo3.js`, `Prova balc3.js`, `run.js`, `Prova boxporta.js`, `dxf2.js`, `mano.js`, `obliqui.js`, `Prova ext1.js`, `Prova ext2.js`, `bg.js`, `incassata.js`, `full.js`, `incrocio.js`, `orto.js`, `Prova layer.js`, `Prova lift.js`, `pianer.js`, `sezione2.js`, `linea.js`, `balc2.js`, `inclina.js`, `split2.js`, `nodi.js`, `Prova p4.js`, `Prova p5.js`, `Prova paral.js`, `allinea.js`, `mn.js`, `ang2.js`, `apobl.js`, `piani.js`, `dx.js`, `pilastro.js`, `Prova scasc.js`, `Prova scheda.js`, `quotefuori.js`, `pop.js`, `scalepan.js`, `sagoma.js`, `scheda2.js`, `shot38.js`, `eliminaambiente.js`, `Prova taglia.js`, `scp.js`, `Prova win4.js`, `totali.js`, `shot37.js`, `gradini.js`, `tbar.js`, `shot41.js`, `shot35.js`, `shot39.js`, `split.js`, `zoom.js`, `ang.js`, `bk.js`, `diagonali.js`, `dxf.js`, `linee.js`, `grafica.js`, `porte.js`, `scalegr.js`, `selsing.js`, `zoomambiente.js`, `rot.js`, `pacchetto.js`, `spessore.js`, `gnporta.js`, `spostapiani.js`, `spostasel.js`, `sezione3.js`, `sezione6.js`, `sezione4.js`, `sezione7.js`, `oblconv.js`, `apmuovi.js`, `swerrore.js`, `ringhiera.js`, `bloccata.js`, `multi.js`, `scale2.js`, `sezione9.js`, `solai.js`, `sezione5.js`, `undopiano.js`, `undosfondo.js`, `fuzz.js`, `scrobl.js`, `sezpendente.js`, `superfici2.js`?**
+  _High betweenness centrality (0.719) - this node is a cross-community bridge._
 - **What connects `sw.js service worker`, `Pubblicazione GitHub Pages da main`, `Simone (geometra, utente non programmatore)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Prodotto, DXF e pubblicazione` be split into smaller, more focused modules?**
@@ -211,6 +218,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Motore di misura e geometria` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `run.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
-- **Should `pacchetto.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04336734693877551 - nodes in this community are weakly interconnected._

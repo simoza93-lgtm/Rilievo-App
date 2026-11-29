@@ -468,15 +468,15 @@
     "semantic_hash": ""
   },
   "REGISTRO.md": {
-    "mtime": 1795970748.6266856,
-    "seen": 1795971026.3583057,
-    "ast_hash": "30700da34e7c03c7a1e88bb96708f9b0",
+    "mtime": 1795972923.6710389,
+    "seen": 1795973207.2422116,
+    "ast_hash": "8bada75c36fd9b54bdc7bfe440629f6a",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795970713.4632356,
-    "seen": 1795971026.3583071,
-    "ast_hash": "1b1f427ae2fe68d1f90191321c3b9843",
+    "mtime": 1795972923.6393147,
+    "seen": 1795973207.2422125,
+    "ast_hash": "2de9ea3956646e2964f0c7737994b3f7",
     "semantic_hash": ""
   },
   "test/attesi/allinea.txt": {
@@ -1389,6 +1389,30 @@
     "mtime": 1795970748.6072369,
     "seen": 1795971026.3583877,
     "ast_hash": "2839ec1c20ad7e5e167decf3e4b2f0d2",
+    "semantic_hash": ""
+  },
+  "test/fuzz.js": {
+    "mtime": 1795972923.6588018,
+    "seen": 1795973207.242129,
+    "ast_hash": "451455e2a93e818889ec74773b67ef21",
+    "semantic_hash": ""
+  },
+  "test/sezpendente.js": {
+    "mtime": 1795972923.6588244,
+    "seen": 1795973207.2421846,
+    "ast_hash": "26aa215f6349c1ae2345122d88cb51fa",
+    "semantic_hash": ""
+  },
+  "test/attesi/fuzz.txt": {
+    "mtime": 1795972923.6601021,
+    "seen": 1795973207.2422385,
+    "ast_hash": "a79a3fbc5829df991b0e0e06116afaff",
+    "semantic_hash": ""
+  },
+  "test/attesi/sezpendente.txt": {
+    "mtime": 1795972923.6601224,
+    "seen": 1795973207.2423635,
+    "ast_hash": "e54226955a035876cf0dd31ccebf7dcc",
     "semantic_hash": ""
   },
   "package-lock.json": {

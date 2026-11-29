@@ -9,6 +9,10 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - **Nome della sezione:** nello script e nel nome del file si legge «A-A» (prima «AA»).
 - Prova nuova: `test/sezione8.js`.
 
+## 29 novembre 2026 — Strumento Sezione: primo punto dimenticato
+- Se toccavi un punto con lo strumento «Sezione», passavi a «Seleziona» e poi tornavi su «Sezione», il primo punto restava e il tocco successivo chiudeva una sezione dal punto vecchio. Ora il punto in sospeso si azzera quando cambi strumento o apri un altro rilievo.
+- Prove nuove: `test/sezpendente.js` e `test/fuzz.js` (prova a caso con seme fisso: 3 giri di 40 azioni; per cercare più a fondo `node test/fuzz.js <seme> <giri> <passi>`).
+
 ## 29 novembre 2026 — Sezioni: quote orizzontali solo da misure
 - Le quote orizzontali della sezione (larghezza degli ambienti e totale) escono, nel disegno e nello script, **solo se l'ambiente è chiuso dalle misure**. Prima uscivano anche da un rilievo solo disegnato (es. 9,40 m e 10,00 m da un rettangolo senza misure), contro la regola «lo schizzo dà solo la forma». Gli spessori dei muri restano quotati.
 - Prova nuova: `test/sezione9.js` (senza misure, solo un lato misurato, ambiente chiuso).
