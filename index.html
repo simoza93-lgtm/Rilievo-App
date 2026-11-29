@@ -3964,6 +3964,7 @@ function sezioneDati(s) {
   // scale e ascensore (hanno bisogno delle quote dei piani sopra e sotto)
   ctx.forEach(c => { const r = sezScale(c, out.piani); c.me.pezzi = r.pezzi; c.me.vuoti = r.vuoti; r.buchi.forEach(b => b.p.buchi.push([b.t0, b.t1]));
     if (out.piani.indexOf(c.me) > 0) r.vuoti.forEach(v => c.me.buchi.push(v)); c.me.pareti = r.pareti; c.me.prj = c.me.prj.concat(r.oltre).sort((a, b) => b.di - a.di || ({w:0, s:1, o:2}[a.k] - {w:0, s:1, o:2}[b.k])); c.me.muriP = c.me.muri; c.me.muri = sezMerge(c.me.muri.concat(r.pareti)); if (c.me.e) c.me.e = [Math.min(c.me.e[0], ...r.pareti.map(x => x[0])), Math.max(c.me.e[1], ...r.pareti.map(x => x[1]))]; });
+  if (!out.piani.some(p => p.e || p.prj.length || p.pezzi.length)) out.piani = [];   // la linea non taglia e non vede niente: sezione vuota
   const z0 = out.piani.find(p => livello(p.nome) === 0) || out.piani[0]; out.zero = z0 ? z0.zf : 0;   // ±0,00 = pavimento del «Piano terra» (se non c'è, del piano più basso)
   const sc = num(R.solC), up = out.piani[out.piani.length - 1];
   if (up) { out.cop = {sol:sc > 0 ? sc : SEZ_SOL, solP:!(sc > 0), e:up.e, z0:up.zc}; out.zmin = out.piani[0].zf - out.piani[0].sol; out.zmax = up.zc + out.cop.sol; }
@@ -4036,7 +4037,7 @@ function genScriptSez(d, nome) {
   const ex = pr.map(p => p.e).concat(d.cop && d.cop.e ? [d.cop.e] : []).filter(Boolean), g0 = ex.length ? Math.min(...ex.map(x => x[0])) : 0, g1 = ex.length ? Math.max(...ex.map(x => x[1])) : d.L;
   const P = (t, z) => c(t - g0) + ',' + c(z - d.zero), lv = z => (z > 0.0049 ? '+' : z < -0.0049 ? '-' : '+/-') + Math.abs(z).toFixed(2);
   let skip = 0;
-  w('; =====================================================', '; Rilievo: ' + (ascii(R.nome) || '-') + ' - Sezione ' + ascii(nome), '; Indirizzo: ' + (ascii(R.indirizzo) || '-') + '   Data rilievo: ' + R.data, '; Generato dall\'app Rilievo il ' + today(),
+  w('; =====================================================', '; Rilievo: ' + (ascii(R.nome) || '-') + ' - Sezione ' + ascii(String(nome).replace(/\u2013/g, '-')), '; Indirizzo: ' + (ascii(R.indirizzo) || '-') + '   Data rilievo: ' + R.data, '; Generato dall\'app Rilievo il ' + today(),
     '; Unita: metri. Scala di stampa 1:100. Origine 0,0: angolo in basso a sinistra dell\'ingombro; quota 0,00 = pavimento del Piano terra.',
     '; Tagli pieni (SOLID) sul layer dei muri perimetrali; infissi, proiezioni, testi e quote sul layer PLAN_INFISSI_TESTI.',
     '; Le quote verticali con valore solo proposto (solaio o altezza non misurati) non sono scritte.', '; Provare lo script su una COPIA, meglio in un disegno nuovo.', '; =====================================================');
@@ -4077,6 +4078,7 @@ function genScriptSez(d, nome) {
   w('; ---- quote', 'DIMSCALE', '1', 'DIMTXT', '0.17', 'DIMASZ', '0.13', 'DIMGAP', '0.09', 'DIMEXE', '0.18', 'DIMEXO', '0.06',
     'DIMBLK', '.', 'DIMSE1', '1', 'DIMSE2', '1', 'DIMTIH', '1', 'DIMTOH', '1', 'DIMTAD', '0', 'DIMDEC', '2', 'DIMLUNIT', '2', 'DIMZIN', '0', 'DIMRND', '0', 'DIMDSEP', '.',
     'DIMCLRD', '1', 'DIMCLRE', '1', 'DIMCLRT', '2', 'DIMLWD', '5', 'DIMLWE', '5', 'DIMTXSTY', 'STUDIO', '_-DIMSTYLE', '_Save', 'STUDIO');
+  if (!pr.length) { w('; Nessun muro tagliato o visto dalla linea: niente quote.'); w('; ---- chiusura: snap dello studio', '_.ZOOM', '_E', 'OSMODE', '1703', 'AUTOSNAP', '63', 'EXPERT', '0', '_.FILEDIA', '1'); return out.join('\r\n') + '\r\n'; }
   const hq = (seg0, y) => seg0.forEach(([a, b]) => w('_.DIMLINEAR', P(a, d.zmin), P(b, d.zmin), '_H', P((a + b) / 2, y)));
   const righe = sezRighe(pr); righe.forEach((r, k) => hq(r.seg, d.zmin - 1.00 - k * 0.70)); hq([[g0, g1]], d.zmin - 1.00 - righe.length * 0.70);
   const vq = (a, b, x) => w('_.DIMLINEAR', P(g1, a), P(g1, b), '_V', P(g1 + x, (a + b) / 2));
@@ -4107,7 +4109,7 @@ function sezTap(p) { const o = orgOf(piano()), x = r4(Math.round((WX(p[0]) + o[0
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.5) { toast('Sezione troppo corta: riprova.'); draw(); return; }
   const q = {id:uid(), a, b, v:1}; (R.sez = R.sez || []).push(q); ui.mode = 'select'; ui.sel = {k:'sez', id:q.id}; save(); updTools(); draw(); renderSide(); toast('Sezione ' + sezNome(R.sez.length - 1) + ' posata: la freccia dice da che parte si guarda.'); }
 let SEZC = null;   // dati calcolati una volta finché il rilievo non cambia
-function sezDati(i) { const key = JSON.stringify([R.piani, R.sez, R.P, R.T, R.hA]); if (!SEZC || SEZC.key !== key) SEZC = {key, d:[]};
+function sezDati(i) { const key = JSON.stringify([R.piani, R.sez, R.P, R.T, R.hA, R.solC, R.incP]); if (!SEZC || SEZC.key !== key) SEZC = {key, d:[]};
   if (!SEZC.d[i]) { const d = sezioneDati(R.sez[i]); d.nome = sezNome(i) + '–' + sezNome(i); SEZC.d[i] = d; } return SEZC.d[i]; }
 const sezScuro = () => ui.sezT ? ui.sezT === 'scuro' : document.documentElement.dataset.tema ? document.documentElement.dataset.tema === 'scuro' : matchMedia('(prefers-color-scheme: dark)').matches;
 const sezTastoT = () => `<svg viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round">${sezScuro() ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>' : '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'}</svg> ${sezScuro() ? 'Mod chiara' : 'Mod scura'}`;
@@ -5065,7 +5067,7 @@ document.addEventListener('click', e => {
   if (id === 'bFit') { fit(); draw(); return; }
   if (id === 'bPamb') return setPamb(!ui.pamb);
   { const g = e.target.closest('[data-sezgo],[data-sezgo2]'); if (g) { ui.sezK = +(g.dataset.sezgo ?? g.dataset.sezgo2); return vai('sez'); }
-    if (e.target.closest('[data-sezscr]')) { const d = sezDati(ui.sezK || 0); download(fileBase() + '_Sezione_' + ascii(d.nome).replace(/[^A-Za-z0-9_-]+/g, '-') + '.scr', genScriptSez(d, d.nome), 'text/plain'); return; }
+    if (e.target.closest('[data-sezscr]')) { const d = sezDati(ui.sezK || 0); download(fileBase() + '_Sezione_' + ascii(d.nome.replace(/\u2013/g, '-')).replace(/[^A-Za-z0-9_-]+/g, '-') + '.scr', genScriptSez(d, d.nome), 'text/plain'); return; }
     if (e.target.closest('[data-sezfit]')) { if (ui.sezFit) ui.sezFit(); return; }
     if (e.target.closest('[data-sezt]')) { ui.sezT = sezScuro() ? 'chiaro' : 'scuro'; try { localStorage.setItem('rilievo-stema', ui.sezT); } catch (_) {} const v = $('.sezv'); if (v) v.className = 'sezv ' + ui.sezT; const b = $('#bSezT'); if (b) b.innerHTML = sezTastoT(); return; }
     if (e.target.closest('[data-sezpianta]')) { ui.mode = 'sez'; ui.sezA = null; return vai('pianta'); }
@@ -5297,7 +5299,7 @@ async function schedaHTML() {
   const pag = (p, i) => `<div class="spg">${head}${i === 0 ? dati : ''}<h2>Pianta — ${esc(p.nome)}</h2><div class="spl">${p.svg}</div>
     <div class="snote">Schizzo di rilievo, non in scala: valgono le misure scritte (in metri).</div></div>`
     + (p.tab ? `<div class="stab">${head}<h2 style="font-size:13pt">${esc(p.nome)}</h2>${p.tab}</div>` : '');
-  let sez = ''; if ((R.sez || []).length) { recompute(); (R.sez || []).forEach((q, i) => { try { const d = sezDati(i), sv = sezioneSvg(d).replace(' id="sezsvg"', '').replace(/<text[^>]*>Sezione [^<]*<\/text>/, '').replace('<svg ', `<svg width="${d.vb.w}" height="${d.vb.h}" `);
+  let sez = ''; if ((R.sez || []).length) { recompute(); (R.sez || []).forEach((q, i) => { try { const d = sezDati(i); if (!d.piani.length) return; const sv = sezioneSvg(d).replace(' id="sezsvg"', '').replace(/<text[^>]*>Sezione [^<]*<\/text>/, '').replace('<svg ', `<svg width="${d.vb.w}" height="${d.vb.h}" `);
     sez += `<div class="spg">${head}<h2>Sezione ${esc(d.nome)}</h2><div class="spl">${sv}</div><div class="snote">Misure in metri; in corsivo grigio, con asterisco, le quote proposte e non ancora misurate.</div></div>`; } catch (e) {} }); }
   // foto: numerate per piano come i segnaposto in pianta, quattro per pagina
   const fs = [];

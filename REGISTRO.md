@@ -3,6 +3,12 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
+## 29 novembre 2026 — Caccia ai bug: sezioni e script
+- **Copertura e profondità incassate:** se cambi nelle Impostazioni il solaio di copertura o la profondità delle finestre incassate, la sezione, lo script, la scheda e il pacchetto ora si aggiornano (prima restavano con il valore vecchio).
+- **Linea di sezione fuori dall'edificio o rilievo vuoto:** compare «La linea non taglia nessun muro»; niente più quote nel vuoto nello script e niente pagina vuota nella scheda PDF.
+- **Nome della sezione:** nello script e nel nome del file si legge «A-A» (prima «AA»).
+- Prova nuova: `test/sezione8.js`.
+
 ## 28 novembre 2026 — Sezioni: aperture incassate (a scalino e strombate)
 - **In proiezione:** se la parte larga di una finestra o porta incassata guarda verso la linea di sezione, si vede il vano largo con quello stretto dentro (la strombatura). Se guarda dall'altra parte si vede solo il vano stretto, come nella realtà.
 - **Nel taglio:** se la linea passa nella parte larga (non nella luce stretta), il muro è aperto solo per la profondità della parte larga: a scalino costante, strombata sempre meno profonda verso il fianco. Vale anche nello script AutoCAD.

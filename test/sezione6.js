@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     ui.mode = 'select'; st([[0,0],[10,0],[10,4],[0,4],[0,0]], 'P'); pl.nome = 'Piano terra'; pl.sol = '0,30'; R.solC = '0,25'; pl.rooms.forEach(q => q.H = '2,70');
     pl.stairs = [{id:uid(), tipo:'lift', x:7, y:1, rot:0, dir:'sale', ax:'1,50', ay:'1,50', as:'0,20', pw:'0,80'}]; update(true);
     R.sez = [{id:uid(), a:[-1, 0.5], b:[11, 0.5], v:1}];
-    const conta = () => { const d = sezioneDati(R.sez[0]); return d.piani[0].prj.filter(x => x.k === 'o' && x.tipo === 'porta').map(x => ({larg:+(x.t1 - x.t0).toFixed(2), alta:x.z1 - x.z0})); };
+    const conta = () => { const d = sezioneDati(R.sez[0]); return (d.piani[0] || {prj:[]}).prj.filter(x => x.k === 'o' && x.tipo === 'porta').map(x => ({larg:+(x.t1 - x.t0).toFixed(2), alta:x.z1 - x.z0})); };
     const out = {porta_verso_la_linea:conta()};
     pl.stairs[0].rot = 180; update(true); out.porta_dall_altra_parte = conta();
     pl.stairs[0].rot = 90; update(true); out.porta_di_lato = conta();
