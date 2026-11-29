@@ -3957,7 +3957,7 @@ function sezioneDati(s) {
     const zf = !out.piani.length ? 0 : zc + sl, ceil = zf + Hn; zc = ceil;
     // ambienti tra un muro e l'altro
     const amb = []; for (let k = 0; k + 1 < muri.length; k++) { const a = muri[k][1], b = muri[k + 1][0]; if (b - a < 0.05) continue; const m = (a + b) / 2, c = g.compAt(H ? m : pv, H ? pv : m), r = c >= 0 && (pl.rooms || []).find(x => x._c === c);
-      if (r && g.comps[c].room) amb.push({c0:a, c1:b, nome:r.nome || '', H:num(r.H) > 0 ? num(r.H) : Hn, est:DEST[r.dest] === 'E'}); }
+      if (r && g.comps[c].room) amb.push({c0:a, c1:b, nome:r.nome || '', H:num(r.H) > 0 ? num(r.H) : Hn, est:DEST[r.dest] === 'E', det:!!g.comps[c].det}); }
     const ex = muri.concat(rail, ext), e0 = ex.length ? Math.min(...ex.map(x => x[0])) : null, e1 = ex.length ? Math.max(...ex.map(x => x[1])) : null;
     const p = {i, nome:pl.nome, zf, zc:ceil, Hn, hp, sol:sl, solP, muri:muri.map(m => m.map(tOf)), rail:rail.map(m => m.map(tOf)), ext:ext.map(m => m.map(tOf)), aps:aps.map(a => Object.assign({}, a, {t0:tOf(a.c0), t1:tOf(a.c1)})),
       amb:amb.map(a => Object.assign({}, a, {t0:tOf(a.c0), t1:tOf(a.c1)})), e:e0 == null ? null : [tOf(e0), tOf(e1)], pezzi:[], buchi:[], vuoti:[],
@@ -3983,8 +3983,10 @@ const sezPezzi = (w0, w1, zf, zc, aps) => { const o = []; let t = w0; aps.filter
 const sezSub = (e, hs) => { let o = [[e[0], e[1]]]; sezMerge(hs).forEach(([h0, h1]) => { o = o.flatMap(([a, b]) => h1 <= a || h0 >= b ? [[a, b]] : [[a, Math.min(b, h0)], [Math.max(a, h1), b]].filter(x => x[1] - x[0] > 1e-6)); }); return o; };
 // rettangolo di un elemento visto oltre la linea: il muro si vede intero, con il solaio sotto e la copertura sopra
 const sezPrjRect = (x, p, d, last) => x.k === 'w' ? (x.w ? [x.t0, x.t1, p.zf, p.zf + 1] : [x.t0, x.t1, p.zf - p.sol, p.zc + (last && d.cop ? d.cop.sol : 0)]) : [x.t0, x.t1, p.zf + x.z0, p.zf + x.z1];
-function sezRighe(pr) { const righe = []; pr.forEach(p => { const m = p.muriP || p.muri, seg = []; m.forEach(([a, b], k) => { if (k && a - m[k - 1][1] > 0.005) seg.push([m[k - 1][1], a]); seg.push([a, b]); });
-    const sig = seg.map(x => x[0].toFixed(2) + x[1].toFixed(2)).join(); const r = righe.find(x => x.sig === sig); if (r) r.nomi.push(p.nome); else if (seg.length) righe.push({sig, seg, nomi:[p.nome]}); }); return righe; }
+// righe di quote orizzontali; un tratto d'ambiente non chiuso dalle misure (x[2] = false) non si quota: le lunghezze dello schizzo non diventano numeri
+function sezRighe(pr) { const righe = []; pr.forEach(p => { const m = p.muriP || p.muri, seg = [], ok = (a, b) => { const q = (p.amb || []).find(x => Math.abs(x.t0 - a) < 0.01 && Math.abs(x.t1 - b) < 0.01); return !q || q.det !== false; };
+    m.forEach(([a, b], k) => { if (k && a - m[k - 1][1] > 0.005) seg.push([m[k - 1][1], a, ok(m[k - 1][1], a)]); seg.push([a, b, true]); });
+    const sig = seg.map(x => x[0].toFixed(2) + x[1].toFixed(2) + (x[2] ? '' : 'x')).join(); const r = righe.find(x => x.sig === sig); if (r) r.nomi.push(p.nome); else if (seg.length) righe.push({sig, seg, nomi:[p.nome]}); }); return righe; }
 function sezioneSvg(d, mini) {
   const K = 100, X = t => +(t * K).toFixed(1), Z = z => +(-z * K).toFixed(1), B = 'var(--wP)', pr = d.piani;
   const rc = (t0, t1, z0, z1, f, x = '') => `<rect x="${X(t0)}" y="${Z(z1)}" width="${X(t1 - t0)}" height="${Math.max(0, +((z1 - z0) * K).toFixed(1))}" fill="${f}" ${x}/>`;
@@ -4018,10 +4020,10 @@ function sezioneSvg(d, mini) {
     const tk = (x, y) => `M${x - 5} ${y + 5} L${x + 5} ${y - 5}`, MUT = 'var(--mut)', pa = 'stroke="var(--ink)" stroke-width="1" fill="none"';
     // quote orizzontali: muri e ambienti di ogni piano (una riga sola per piani uguali), poi il totale
     const righe = sezRighe(pr);
-    const hq = (y, seg) => { let t = `<path d="M${X(seg[0][0])} ${y} L${X(seg[seg.length - 1][1])} ${y}" ${pa}/>`; const xs = [seg[0][0]].concat(seg.map(x => x[1])); t += `<path d="${xs.map(v => tk(X(v), y)).join(' ')}" ${pa} stroke-width="1.4"/>`;
-      seg.forEach(([a, b]) => { const w = (b - a) * K, tx = X((a + b) / 2); t += w >= 36 ? `<text x="${tx}" y="${y - 6}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${f2(b - a)}</text>` : `<text transform="translate(${tx + 4} ${y - 6}) rotate(-90)" font-size="11.5" fill="var(--ink)">${f2(b - a)}</text>`; }); return t; };
+    const hq = (y, seg) => { let t = '';
+      seg.filter(x => x[2] !== false).forEach(([a, b]) => { t += `<path d="M${X(a)} ${y} L${X(b)} ${y} ${tk(X(a), y)} ${tk(X(b), y)}" ${pa}/>`; const w = (b - a) * K, tx = X((a + b) / 2); t += w >= 36 ? `<text x="${tx}" y="${y - 6}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${f2(b - a)}</text>` : `<text transform="translate(${tx + 4} ${y - 6}) rotate(-90)" font-size="11.5" fill="var(--ink)">${f2(b - a)}</text>`; }); return t; };
     righe.forEach((r, k) => { const y = Z(d.zmin) + 44 + k * 44; q += hq(y, r.seg) + `<text x="${X(r.seg[0][0]) - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="${MUT}">${esc(r.nomi.join(' · '))}</text>`; rows++; });
-    { const y = Z(d.zmin) + 44 + righe.length * 44; q += hq(y, [[g0, g1]]); rows++; }
+    if (righe.every(r => r.seg.every(x => x[2] !== false))) { const y = Z(d.zmin) + 44 + righe.length * 44; q += hq(y, [[g0, g1]]); rows++; }   // il totale solo se tutti gli ambienti sono chiusi dalle misure
     // quote verticali a destra: solaio e altezza di ogni piano, poi il totale
     const xv = X(g1) + 36, xt = xv + 80, vt = (a, b, lab, prop, xx) => `<text x="${xx + 8}" y="${Z((a + b) / 2) + 4.5}" font-size="12.5" fill="${prop ? MUT : 'var(--ink)'}" ${prop ? 'font-style="italic"' : ''}>${lab}${prop ? '*' : ''}</text>`;
     const zs = [d.zmin]; pr.forEach(p => { zs.push(p.zf, p.zc); }); if (d.cop) zs.push(d.zmax);
@@ -4085,8 +4087,9 @@ function genScriptSez(d, nome) {
     'DIMBLK', '.', 'DIMSE1', '1', 'DIMSE2', '1', 'DIMTIH', '1', 'DIMTOH', '1', 'DIMTAD', '0', 'DIMDEC', '2', 'DIMLUNIT', '2', 'DIMZIN', '0', 'DIMRND', '0', 'DIMDSEP', '.',
     'DIMCLRD', '1', 'DIMCLRE', '1', 'DIMCLRT', '2', 'DIMLWD', '5', 'DIMLWE', '5', 'DIMTXSTY', 'STUDIO', '_-DIMSTYLE', '_Save', 'STUDIO');
   if (!pr.length) { w('; Nessun muro tagliato o visto dalla linea: niente quote.'); w('; ---- chiusura: snap dello studio', '_.ZOOM', '_E', 'OSMODE', '1703', 'AUTOSNAP', '63', 'EXPERT', '0', '_.FILEDIA', '1'); return out.join('\r\n') + '\r\n'; }
-  const hq = (seg0, y) => seg0.forEach(([a, b]) => w('_.DIMLINEAR', P(a, d.zmin), P(b, d.zmin), '_H', P((a + b) / 2, y)));
-  const righe = sezRighe(pr); righe.forEach((r, k) => hq(r.seg, d.zmin - 1.00 - k * 0.70)); hq([[g0, g1]], d.zmin - 1.00 - righe.length * 0.70);
+  const hq = (seg0, y) => seg0.filter(x => x[2] !== false).forEach(([a, b]) => w('_.DIMLINEAR', P(a, d.zmin), P(b, d.zmin), '_H', P((a + b) / 2, y)));
+  const righe = sezRighe(pr); righe.forEach((r, k) => hq(r.seg, d.zmin - 1.00 - k * 0.70));
+  if (righe.every(r => r.seg.every(x => x[2] !== false))) hq([[g0, g1]], d.zmin - 1.00 - righe.length * 0.70); else w('; Quote orizzontali: gli ambienti non chiusi dalle misure e il totale non si quotano (le lunghezze dello schizzo non sono misure).');
   const vq = (a, b, x) => w('_.DIMLINEAR', P(g1, a), P(g1, b), '_V', P(g1 + x, (a + b) / 2));
   pr.forEach(p => { if (p.solP) skip++; else vq(p.zf - p.sol, p.zf, 1.00); if (p.hp) skip++; else vq(p.zf, p.zc, 1.00); });
   if (d.cop) { if (d.cop.solP) skip++; else vq(d.cop.z0, d.zmax, 1.00); }

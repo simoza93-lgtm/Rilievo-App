@@ -9,6 +9,10 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - **Nome della sezione:** nello script e nel nome del file si legge «A-A» (prima «AA»).
 - Prova nuova: `test/sezione8.js`.
 
+## 29 novembre 2026 — Sezioni: quote orizzontali solo da misure
+- Le quote orizzontali della sezione (larghezza degli ambienti e totale) escono, nel disegno e nello script, **solo se l'ambiente è chiuso dalle misure**. Prima uscivano anche da un rilievo solo disegnato (es. 9,40 m e 10,00 m da un rettangolo senza misure), contro la regola «lo schizzo dà solo la forma». Gli spessori dei muri restano quotati.
+- Prova nuova: `test/sezione9.js` (senza misure, solo un lato misurato, ambiente chiuso).
+
 ## 29 novembre 2026 — Caccia ai bug: misure, aperture e scale
 - **Muro obliquo:** dopo aver scritto una misura il disegno non resta più 5 cm fuori finché non lo ridisegni (e sparisce l'avviso falso «Le misure non tornano»).
 - **Misure vicine:** se scrivi due lati opposti che differiscono di 1 cm (es. 9,40 e 9,41), la prima misura bloccata non si sposta più: la seconda resta non applicata, come già succedeva da 2 cm in su.

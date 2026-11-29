@@ -468,15 +468,15 @@
     "semantic_hash": ""
   },
   "REGISTRO.md": {
-    "mtime": 1795970201.4503605,
-    "seen": 1795970481.0817506,
-    "ast_hash": "a4eabe47bcb9d65b7468c42f16f45b2b",
+    "mtime": 1795970748.6266856,
+    "seen": 1795971026.3583057,
+    "ast_hash": "30700da34e7c03c7a1e88bb96708f9b0",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1795970191.635217,
-    "seen": 1795970481.0817513,
-    "ast_hash": "55fd145fc2f587982ffeaea0f993ab30",
+    "mtime": 1795970713.4632356,
+    "seen": 1795971026.3583071,
+    "ast_hash": "1b1f427ae2fe68d1f90191321c3b9843",
     "semantic_hash": ""
   },
   "test/attesi/allinea.txt": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "test/attesi/sezione.txt": {
-    "mtime": 1795878360.4316843,
-    "seen": 1795878367.1124918,
-    "ast_hash": "abc1f8d4c0b59d5e88b95751db0fa53f",
+    "mtime": 1795970747.1512368,
+    "seen": 1795971026.3583806,
+    "ast_hash": "e5e055bab7f20f39ea27bf65c50d0076",
     "semantic_hash": ""
   },
   "test/sezione2.js": {
@@ -1242,9 +1242,9 @@
     "semantic_hash": ""
   },
   "test/attesi/sezione5.txt": {
-    "mtime": 1795880162.4698439,
-    "seen": 1795880414.1592116,
-    "ast_hash": "ba573e67d9896ccdd5fab8afc647bce6",
+    "mtime": 1795970748.1352367,
+    "seen": 1795971026.3583841,
+    "ast_hash": "c38ccb2f33f691e48dbef1070685ee67",
     "semantic_hash": ""
   },
   "test/sezione6.js": {
@@ -1377,6 +1377,18 @@
     "mtime": 1795970191.543217,
     "seen": 1795970481.0818522,
     "ast_hash": "cc981b797a8e1e24276e158f9c59adee",
+    "semantic_hash": ""
+  },
+  "test/sezione9.js": {
+    "mtime": 1795970743.1024244,
+    "seen": 1795971026.358273,
+    "ast_hash": "6aec95570e1ef6b11be3ae93054c5e2a",
+    "semantic_hash": ""
+  },
+  "test/attesi/sezione9.txt": {
+    "mtime": 1795970748.6072369,
+    "seen": 1795971026.3583877,
+    "ast_hash": "2839ec1c20ad7e5e167decf3e4b2f0d2",
     "semantic_hash": ""
   },
   "package-lock.json": {

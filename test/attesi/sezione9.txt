@@ -1,0 +1,2 @@
+{"senza_misure":{"det":[false],"righe":[[true,false,true]],"dim":6},"solo_Xtale":{"det":[false],"righe":[[true,false,true]],"dim":6},"chiuso_dalle_misure":{"det":[true],"righe":[[true,true,true]],"dim":8}}
+errors []
