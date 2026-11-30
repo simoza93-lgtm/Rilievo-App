@@ -3,6 +3,10 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
+## 30 novembre 2026 — Sezioni: quote staccate dal disegno
+- Le quote della sezione ora stanno staccate come in pianta e come nello script: la prima riga orizzontale a **1,00 m** sotto l'edificio e le righe successive ogni **0,70 m**; le quote verticali a **1,00 m** dal muro e il totale a **2,00 m**. Prima erano a 0,44 m e a 0,36 m, troppo attaccate (i numeri piccoli si sovrapponevano ai segni).
+- Cambia solo il disegno a schermo e nella scheda PDF; lo script AutoCAD era già così.
+
 ## 29 novembre 2026 — Caccia ai bug: sezioni e script
 - **Copertura e profondità incassate:** se cambi nelle Impostazioni il solaio di copertura o la profondità delle finestre incassate, la sezione, lo script, la scheda e il pacchetto ora si aggiornano (prima restavano con il valore vecchio).
 - **Linea di sezione fuori dall'edificio o rilievo vuoto:** compare «La linea non taglia nessun muro»; niente più quote nel vuoto nello script e niente pagina vuota nella scheda PDF.

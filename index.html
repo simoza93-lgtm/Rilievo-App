@@ -3988,7 +3988,7 @@ function sezRighe(pr) { const righe = []; pr.forEach(p => { const m = p.muriP ||
     m.forEach(([a, b], k) => { if (k && a - m[k - 1][1] > 0.005) seg.push([m[k - 1][1], a, ok(m[k - 1][1], a)]); seg.push([a, b, true]); });
     const sig = seg.map(x => x[0].toFixed(2) + x[1].toFixed(2) + (x[2] ? '' : 'x')).join(); const r = righe.find(x => x.sig === sig); if (r) r.nomi.push(p.nome); else if (seg.length) righe.push({sig, seg, nomi:[p.nome]}); }); return righe; }
 function sezioneSvg(d, mini) {
-  const K = 100, X = t => +(t * K).toFixed(1), Z = z => +(-z * K).toFixed(1), B = 'var(--wP)', pr = d.piani;
+  const K = 100, QH = 100, QS = 70, X = t => +(t * K).toFixed(1), Z = z => +(-z * K).toFixed(1), B = 'var(--wP)', pr = d.piani;
   const rc = (t0, t1, z0, z1, f, x = '') => `<rect x="${X(t0)}" y="${Z(z1)}" width="${X(t1 - t0)}" height="${Math.max(0, +((z1 - z0) * K).toFixed(1))}" fill="${f}" ${x}/>`;
   const pezzi = sezPezzi, sub = sezSub;
   let s = '', prev = null;
@@ -4014,7 +4014,7 @@ function sezioneSvg(d, mini) {
     prev = p; });
   if (d.cop && d.cop.e) s += rc(d.cop.e[0], d.cop.e[1], d.cop.z0, d.cop.z0 + d.cop.sol, B);
   const ext = pr.map(p => p.e).concat(d.cop && d.cop.e ? [d.cop.e] : []).filter(Boolean), g0 = ext.length ? Math.min(...ext.map(x => x[0])) : 0, g1 = ext.length ? Math.max(...ext.map(x => x[1])) : d.L;
-  const nomeW = Math.max(0, ...pr.map(p => p.nome.length)) * 9.5, x0 = X(g0) - 78 - nomeW - 24, x1 = X(g1) + 190;
+  const nomeW = Math.max(0, ...pr.map(p => p.nome.length)) * 9.5, x0 = X(g0) - 78 - nomeW - 24, x1 = X(g1) + 260;
   let rows = 0, q = '';
   if (!mini && pr.length) {
     const tk = (x, y) => `M${x - 5} ${y + 5} L${x + 5} ${y - 5}`, MUT = 'var(--mut)', pa = 'stroke="var(--ink)" stroke-width="1" fill="none"';
@@ -4022,10 +4022,10 @@ function sezioneSvg(d, mini) {
     const righe = sezRighe(pr);
     const hq = (y, seg) => { let t = '';
       seg.filter(x => x[2] !== false).forEach(([a, b]) => { t += `<path d="M${X(a)} ${y} L${X(b)} ${y} ${tk(X(a), y)} ${tk(X(b), y)}" ${pa}/>`; const w = (b - a) * K, tx = X((a + b) / 2); t += w >= 36 ? `<text x="${tx}" y="${y - 6}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${f2(b - a)}</text>` : `<text transform="translate(${tx + 4} ${y - 6}) rotate(-90)" font-size="11.5" fill="var(--ink)">${f2(b - a)}</text>`; }); return t; };
-    righe.forEach((r, k) => { const y = Z(d.zmin) + 44 + k * 44; q += hq(y, r.seg) + `<text x="${X(r.seg[0][0]) - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="${MUT}">${esc(r.nomi.join(' · '))}</text>`; rows++; });
-    if (righe.every(r => r.seg.every(x => x[2] !== false))) { const y = Z(d.zmin) + 44 + righe.length * 44; q += hq(y, [[g0, g1]]); rows++; }   // il totale solo se tutti gli ambienti sono chiusi dalle misure
+    righe.forEach((r, k) => { const y = Z(d.zmin) + QH + k * QS; q += hq(y, r.seg) + `<text x="${X(r.seg[0][0]) - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="${MUT}">${esc(r.nomi.join(' · '))}</text>`; rows++; });
+    if (righe.every(r => r.seg.every(x => x[2] !== false))) { const y = Z(d.zmin) + QH + righe.length * QS; q += hq(y, [[g0, g1]]); rows++; }   // il totale solo se tutti gli ambienti sono chiusi dalle misure
     // quote verticali a destra: solaio e altezza di ogni piano, poi il totale
-    const xv = X(g1) + 36, xt = xv + 80, vt = (a, b, lab, prop, xx) => `<text x="${xx + 8}" y="${Z((a + b) / 2) + 4.5}" font-size="12.5" fill="${prop ? MUT : 'var(--ink)'}" ${prop ? 'font-style="italic"' : ''}>${lab}${prop ? '*' : ''}</text>`;
+    const xv = X(g1) + QH, xt = xv + QH, vt = (a, b, lab, prop, xx) => `<text x="${xx + 8}" y="${Z((a + b) / 2) + 4.5}" font-size="12.5" fill="${prop ? MUT : 'var(--ink)'}" ${prop ? 'font-style="italic"' : ''}>${lab}${prop ? '*' : ''}</text>`;
     const zs = [d.zmin]; pr.forEach(p => { zs.push(p.zf, p.zc); }); if (d.cop) zs.push(d.zmax);
     q += `<path d="M${xv} ${Z(d.zmin)} L${xv} ${Z(d.zmax)} ${zs.map(z => tk(xv, Z(z))).join(' ')}" ${pa}/>`;
     pr.forEach(p => { q += vt(p.zf - p.sol, p.zf, f2(p.sol), p.solP, xv) + vt(p.zf, p.zc, f2(p.Hn), p.hp, xv); });
@@ -4034,7 +4034,7 @@ function sezioneSvg(d, mini) {
     // quote di livello a sinistra (pavimento finito di ogni piano) e nome del piano
     pr.forEach(p => { const y = Z(p.zf); q += `<path d="M${X(g0) - 14} ${y} l-7 -9 l14 0 z" fill="var(--ink)"/><text x="${X(g0) - 26}" y="${y - 2}" text-anchor="end" font-size="12.5" fill="var(--ink)">${sezQ(p.zf - d.zero)}</text>`
       + `<text x="${X(g0) - 78}" y="${Z(p.zf + p.Hn / 2) + 5}" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">${esc(p.nome)}</text>`; }); }
-  const top = Z(d.zmax) - 70, bot = Z(d.zmin) + 44 + rows * 44 + 30;
+  const top = Z(d.zmax) - 70, bot = Z(d.zmin) + QH + Math.max(0, rows - 1) * QS + 30;
   d.vb = {x:Math.round(x0), y:Math.round(top), w:Math.round(x1 - x0), h:Math.round(bot - top)};
   const tit = mini ? '' : `<text x="${Math.round(x0) + 16}" y="${top + 30}" font-size="22" font-weight="700" fill="var(--ink)">Sezione ${esc(d.nome)}</text>`;
   return `<svg ${mini ? '' : 'id="sezsvg" '}viewBox="${d.vb.x} ${d.vb.y} ${d.vb.w} ${d.vb.h}" preserveAspectRatio="xMidYMid meet" style="color:var(--ink)">${tit}${s}${q}</svg>`; }
