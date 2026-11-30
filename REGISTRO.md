@@ -3,6 +3,11 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
+## 30 novembre 2026 — Sezioni: quote e scritte a distanza fissa dalla linea più esterna
+- Le quote orizzontali (a 1,00 m, poi ogni 0,70 m), quelle verticali (a 1,00 m e il totale a 2,00 m), i livelli e i nomi dei piani ora partono dall'**ingombro vero** del disegno: muri, solai, scale, ascensore e quello che si vede oltre la linea. Prima partivano dai soli muri tagliati e una scala o un pezzo che sporgeva finiva sopra le quote. Vale per lo schermo, la scheda PDF e lo script AutoCAD (origine 0,0 sull'ingombro vero).
+- Il totale orizzontale resta da muro a muro.
+- Prova nuova: `test/sezione10.js`.
+
 ## 30 novembre 2026 — Sezioni: quote staccate dal disegno
 - Le quote della sezione ora stanno staccate come in pianta e come nello script: la prima riga orizzontale a **1,00 m** sotto l'edificio e le righe successive ogni **0,70 m**; le quote verticali a **1,00 m** dal muro e il totale a **2,00 m**. Prima erano a 0,44 m e a 0,36 m, troppo attaccate (i numeri piccoli si sovrapponevano ai segni).
 - Cambia solo il disegno a schermo e nella scheda PDF; lo script AutoCAD era già così.

@@ -1,0 +1,2 @@
+Xo {"solo_muri":[0,10,-0.3,6],"con_scala_e_Xone":[-1.5,11.2,-0.3,6]}
+errors []
