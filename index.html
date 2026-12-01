@@ -4822,13 +4822,22 @@ const posOk = p => !!p && typeof p.lat === 'number' && typeof p.lon === 'number'
 const urlMappe = () => { const q = posOk(R.pos) ? R.pos.lat.toFixed(6) + ',' + R.pos.lon.toFixed(6) : String(R.indirizzo || '').trim(); return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : ''; };
 function apriMappe() { const u = urlMappe(); if (u) window.open(u, '_blank', 'noopener'); }
 // via e comune dal punto, con il servizio gratuito di OpenStreetMap (regole: al più una richiesta al secondo, solo a tocco, fonte indicata)
-async function viaDalPunto(p) {
+// Il servizio risponde con l'elemento di mappa più vicino, che può non avere la via (resta solo CAP e comune):
+// in quel caso si chiede una seconda volta cercando solo le strade (zoom 17)
+async function chiediOSM(p, zoom) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
-  try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=it&lat=${p.lat.toFixed(6)}&lon=${p.lon.toFixed(6)}`, {signal:c.signal});
-    if (!r.ok) return ''; const a = (await r.json()).address || {};
-    const via = [a.road || a.pedestrian || a.square || a.hamlet || '', a.house_number || ''].filter(Boolean).join(' '), comune = a.city || a.town || a.village || a.municipality || '';
-    return [via, [a.postcode, comune].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
-  catch (e) { return ''; } finally { clearTimeout(t); }
+  try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&layer=address&zoom=${zoom}&accept-language=it&lat=${p.lat.toFixed(6)}&lon=${p.lon.toFixed(6)}`, {signal:c.signal});
+    return r.ok ? (await r.json()).address || {} : null; }
+  catch (e) { return null; } finally { clearTimeout(t); }
+}
+const nomeVia = a => a.road || a.pedestrian || a.square || a.footway || a.path || '';
+async function viaDalPunto(p) {
+  const a = await chiediOSM(p, 18); if (!a) return '';
+  let via = nomeVia(a), civico = via ? a.house_number || '' : '', b = {};
+  if (!via) { await new Promise(r => setTimeout(r, 1100)); b = await chiediOSM(p, 17) || {}; via = nomeVia(b); }
+  const localita = a.hamlet || a.isolated_dwelling || a.residential || a.neighbourhood || a.quarter || a.suburb || '';   // dove la via non c'è, almeno la località
+  const comune = a.city || a.town || a.village || a.municipality || b.city || b.town || b.village || b.municipality || '';
+  return [via ? [via, civico].filter(Boolean).join(' ') : localita, [a.postcode || b.postcode, comune].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 function salvaPosizione() {
   if (ui.cercaPos) return;

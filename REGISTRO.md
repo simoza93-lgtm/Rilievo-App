@@ -3,6 +3,11 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
+## 1 dicembre 2026 — Il codice dell'app nel grafo di graphify
+- graphify non legge i file `.html`: nel grafo non c'era il codice dell'app.
+- `grafo/estrai.js` copia il codice di `index.html` in `grafo/app.js`, con gli stessi numeri di riga. La copia serve solo al grafo, non va modificata e l'app non cambia.
+- Si aggiorna tutto con `npm run grafo`.
+
 ## 30 novembre 2026 — Sezioni: quote e scritte a distanza fissa dalla linea più esterna
 - Le quote orizzontali (a 1,00 m, poi ogni 0,70 m), quelle verticali (a 1,00 m e il totale a 2,00 m), i livelli e i nomi dei piani ora partono dall'**ingombro vero** del disegno: muri, solai, scale, ascensore e quello che si vede oltre la linea. Prima partivano dai soli muri tagliati e una scala o un pezzo che sporgeva finiva sopra le quote. Vale per lo schermo, la scheda PDF e lo script AutoCAD (origine 0,0 sull'ingombro vero).
 - Il totale orizzontale resta da muro a muro.
@@ -130,6 +135,11 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - Nella grafica «muri neri», il vuoto lasciato da una **porta o finestra** nel muro ora ha il **colore della stanza accanto** (grigio, o bianco se la stanza è esterna). Prima ci si vedevano i puntini della griglia.
 - Cambia solo il disegno a schermo: misure, Scheda PDF e script non cambiano.
 - Prova nuova `test/gnporta.js`.
+
+## 28 novembre 2026 — Posizione: seconda ricerca per la via
+- **Visto sul Pad 8** (precisione 20 m): la proposta aveva solo CAP e comune.
+- Se la prima risposta non ha la via, l'app fa una seconda ricerca sulle sole strade (dopo un secondo). Se non la trova, propone almeno la località, se c'è, con CAP e comune.
+- Causa dedotta dalla documentazione di Nominatim (risponde con l'elemento più vicino): non provata con il punto vero. Se in quella zona OpenStreetMap non ha la via, il risultato non cambia.
 
 ## 28 novembre 2026 — Posizione del sopralluogo (come magicplan)
 - Nella pagina del rilievo c'è il **riquadro con il segnaposto**: l'indirizzo e, toccandolo, **Google Maps** sul punto salvato (se il punto manca, sull'indirizzo scritto).

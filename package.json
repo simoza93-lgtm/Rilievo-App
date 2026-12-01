@@ -4,6 +4,7 @@
   "private": true,
   "description": "App di rilievo per sopralluoghi (pagina unica HTML/JS, pubblicata con GitHub Pages)",
   "scripts": {
+    "grafo": "node grafo/estrai.js && graphify update .",
     "test": "node test/run.js",
     "test:aggiorna": "node test/run.js --aggiorna"
   },
