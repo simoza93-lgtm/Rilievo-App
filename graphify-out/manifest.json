@@ -468,15 +468,15 @@
     "semantic_hash": ""
   },
   "REGISTRO.md": {
-    "mtime": 1796327547.18588,
-    "seen": 1796327849.8920045,
-    "ast_hash": "d96514cf7dad5ecb096af757dc7b132e",
+    "mtime": 1796329211.8747234,
+    "seen": 1796329217.420403,
+    "ast_hash": "85e6e5a0baa74237b02cddb501783a24",
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796327223.550452,
-    "seen": 1796327849.8920064,
-    "ast_hash": "59f967e07b1bd8c82519a0056846d7ee",
+    "mtime": 1796328887.9187098,
+    "seen": 1796329217.420404,
+    "ast_hash": "3278adb5e2f9c283741191edc5efc1c2",
     "semantic_hash": ""
   },
   "test/attesi/allinea.txt": {
@@ -1428,9 +1428,9 @@
     "semantic_hash": ""
   },
   "grafo/app.js": {
-    "mtime": 1796326981.0620368,
-    "seen": 1796327849.8917773,
-    "ast_hash": "16e480130400adebf9f15cc7316504bd",
+    "mtime": 1796329212.027609,
+    "seen": 1796329217.4202385,
+    "ast_hash": "d01ea58688f7333d1b7d26ba6fbf8960",
     "semantic_hash": ""
   },
   "grafo/estrai.js": {
@@ -1440,15 +1440,15 @@
     "semantic_hash": ""
   },
   "test/dentiauto.js": {
-    "mtime": 1796327546.635073,
-    "seen": 1796327849.8918238,
-    "ast_hash": "ec200c3ba53cff87dbe3b231fb3ecf7b",
+    "mtime": 1796328895.55408,
+    "seen": 1796329217.4202695,
+    "ast_hash": "223f143f9172bc45410fb79943d0daae",
     "semantic_hash": ""
   },
   "test/attesi/dentiauto.txt": {
-    "mtime": 1796327547.1620703,
-    "seen": 1796327849.8920367,
-    "ast_hash": "3857a816e024e6ec3e75ccbf81bcfc69",
+    "mtime": 1796328896.2115903,
+    "seen": 1796329217.4204266,
+    "ast_hash": "4eabb525c2ff236d1091b2352dbc7fe4",
     "semantic_hash": ""
   },
   "package-lock.json": {

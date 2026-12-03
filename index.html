@@ -498,7 +498,7 @@ function runsOf(pl, T) {
       for (let k = 1; k < nodes.length; k++) {
         const last = k === nodes.length - 1; if (!last && perp(nodes[k], H, sg) === 0 && !oblSide(nodes[k], H, sg)) continue;
         const p = nodes[start], q = nodes[k];
-        runs.push({key:(sg > 0 ? '+' : '-') + ':' + p + ':' + q, sg, H, t, o:I0.o || 0, p, q, walls:chain.slice(start, k), eA:endE(p, start === 0, true), eB:endE(q, last, false)});
+        runs.push({key:(sg > 0 ? '+' : '-') + ':' + ((T.N.get(p) || {}).jn || p) + ':' + ((T.N.get(q) || {}).jn || q), sg, H, t, o:I0.o || 0, p, q, walls:chain.slice(start, k), eA:endE(p, start === 0, true), eB:endE(q, last, false)});
         start = k;
       }
     }
@@ -1150,7 +1150,8 @@ function applyDm(pl) { DMSKIP = new Set(); const T0 = topo(pl), moved = [];
     ['a', 'b'].forEach(e => { const id = w[e], node = T0.N.get(id);
       if (!(T0.at.get(id) || []).some(o => { if (o === w || isObl(o)) return false; const xa = T0.N.get(o.a), xb = T0.N.get(o.b); return xa && xb && isH(xa, xb) === I.H; })) return;
       const n2 = {id:'jn' + w.id + e, x:node.x, y:node.y, jn:id, mk:1}; pl.nodes.push(n2); w[e] = n2.id;
-      pl.walls.push({id:'jg' + w.id + e, a:id, b:n2.id, tipo:w.tipo, sp:w.sp, h:w.h, mis:'', rif:'int', ap:[], jg:1}); });
+      const lg = w.dma ? (T0.at.get(id) || []).find(o => o !== w && !isObl(o) && T0.info.get(o.id) && T0.info.get(o.id).H !== I.H) : null;   // dente automatico: il raccordo continua il muro che arriva lì (il tramezzo), così le misure da una faccia all'altra tornano
+      pl.walls.push({id:'jg' + w.id + e, a:id, b:n2.id, tipo:lg ? lg.tipo : w.tipo, sp:lg ? lg.sp : w.sp, h:w.h, mis:'', rif:'int', ap:[], jg:1}); });
     moved.push([w, d]); });
   const T = topo(pl);
   moved.forEach(([w, d]) => { const I = T.info.get(w.id); if (!I) { DMSKIP.add(w.id); return; }
@@ -1162,7 +1163,7 @@ const dShift = (P, Q, H) => H ? ((Q.sx || 0) - (Q.sxa || 0)) - ((P.sx || 0) - (P
 // Misure libere: ogni misura vale, cede lo schizzo. Una misura che non torna solo perché lo schizzo teneva due muri in linea
 // sposta di lato il muro (dente, w.dm con w.dma = automatico) della differenza; i denti automatici si ricalcolano a ogni giro.
 let LASTREJ = [], LASTACC = [];
-const DENTE_MAX = 0.50;   // sopra questa differenza non è un dente: lo schizzo non si tocca e la misura resta NON APPLICATA (può essere un errore di battuta)
+const DENTE_GRANDE = 0.50;   // sopra questa differenza il dente si crea lo stesso, ma l'avviso dice di ricontrollare la misura (può essere un errore di battuta)
 const dmGiu = (T, w, id, I) => (T.at.get(id) || []).some(o => { if (o === w || isObl(o)) return false; const xa = T.N.get(o.a), xb = T.N.get(o.b); return xa && xb && isH(xa, xb) === I.H; });
 function dmAuto(pl, T) { const X = new Map(), Y = new Map();
   pl.walls.forEach(w => { const d = num(w.dm), I = T.info.get(w.id); if (!w.dma || !(Math.abs(d) > 1e-9) || !I) return;
@@ -1174,7 +1175,7 @@ function solveLibero(pl, ext) {
   if (!ui.mlib || !REJ.size) return;
   const tried = new Set();
   for (let it = 0; it < 12; it++) {
-    const c = LASTREJ.find(x => !tried.has(x.k) && Math.abs(x.delta) > TOL && Math.abs(x.delta) <= DENTE_MAX); if (!c) break;
+    const c = LASTREJ.find(x => !tried.has(x.k) && Math.abs(x.delta) > TOL); if (!c) break;
     tried.add(c.k);
     const T = topo(pl), cand = [];
     [[c.ni, -1], [c.nj, 1]].forEach(([id, sg]) => (T.at.get(id) || []).forEach(w => { const I = T.info.get(w.id);
@@ -2743,7 +2744,7 @@ function recompute() {
   if (syncVarchi(pl)) { placeAps(pl); G = geometry(pl); }
   G.warns.push(...(ui.varcoWarn || []));
   DMSKIP.forEach(id => G.warns.push({w:id, t:'Spostamento di lato non applicato a questo muro.'}));
-  pl.walls.filter(w => w.dma && num(w.dm)).forEach(w => G.warns.push({w:w.id, t:`Dente di ${f2(Math.abs(num(w.dm)))} m creato da solo (${tipoNome(w)}) perché la misura che hai scritto non tornava con il disegno. Sparisce se togli la misura.`}));
+  pl.walls.filter(w => w.dma && num(w.dm)).forEach(w => G.warns.push({w:w.id, t:`Dente di ${f2(Math.abs(num(w.dm)))} m creato da solo (${tipoNome(w)}) perché la misura che hai scritto non tornava con il disegno.${Math.abs(num(w.dm)) > DENTE_GRANDE + 1e-6 ? ' È un dente grande: ricontrolla la misura.' : ''} Sparisce se togli la misura.`}));
   syncRooms(pl, G);
   // vano scala al piano di arrivo: è un foro nel solaio
   G.comps.forEach(c => { c.foro = 0; c.pil = 0; });

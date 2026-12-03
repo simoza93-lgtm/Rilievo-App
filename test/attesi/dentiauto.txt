@@ -1,6 +1,7 @@
+caso_Xo {"Xte":0,"denti":["0,5"],"misure":["7,50","8,00","8,00"],"tutteVX":true,"facce":[{"mis":7.5,"face":7.5,"diff":0},{"mis":8,"face":8,"diff":0},{"mis":8,"face":8,"diff":0}],"avvisi":["Dente di 0,50 m creato da solo (Xr"]}
 accese {"Xte":0,"denti":["0,15"],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.55,"face":9.55,"diff":0}],"avvisi":["Dente di 0,15 m creato da solo (Xr"]}
 spente {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.55,"face":9.4,"diff":-0.15}],"avvisi":["Misura 9,55 m (Xrale, lato sotto) "]}
-oltre_mezzo_metro {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.95,"face":9.4,"diff":-0.55}],"avvisi":["Misura 9,95 m (Xrale, lato sotto) "]}
+oltre_mezzo_metro {"Xte":0,"denti":["0,55"],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.95,"face":9.95,"diff":0}],"avvisi":["Dente di 0,55 m creato da solo (Xr"]}
 misura_tolta {"Xte":0,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0}],"avvisi":[]}
 un_Xtro {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.41,"face":9.4,"diff":-0.01}],"avvisi":[]}
 errors []

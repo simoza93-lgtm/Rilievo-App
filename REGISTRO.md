@@ -11,9 +11,10 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 ## 3 dicembre 2026 — Misure libere, tappa 1: denti automatici
 - **Prima:** se disegnavi il perimetro con un muro unico e poi misuravi una stanza più larga di quella sotto o sopra (dente esterno), la seconda misura restava rossa «NON APPLICATA».
 - **Ora:** una misura che non torna **solo perché lo schizzo teneva due muri in linea** vale lo stesso: l'app sposta di lato il muro della differenza (dente) e te lo dice nei Controlli («Dente di 0,15 m creato da solo…»). Se togli la misura, il dente sparisce. Le misure già scritte non cambiano.
-- Il dente nasce solo tra 3 cm (sotto è «fuori squadra accettato», come prima) e 0,50 m (sopra può essere un errore di battuta: resta «NON APPLICATA»). Un muro già legato ad altre misure non viene spostato da solo.
+- Il dente nasce sopra i 3 cm (sotto è «fuori squadra accettato», come prima), **senza limite**: oltre 0,50 m l'avviso dice «È un dente grande: ricontrolla la misura» (può essere un errore di battuta). Un muro già legato ad altre misure non viene spostato da solo.
+- **Correzione (stesso giorno):** con la stanza sopra più larga di 0,50 m (es. sotto 7,50 m, sopra 8,00 m) il dente non nasceva; ora non c'è più limite. Il raccordo del dente continua il tramezzo che arriva lì, così la misura sul tramezzo (da un muro all'altro) torna e resta scritta nella sua casella. Prova `dentiauto` con questo caso.
 - **Tornare indietro:** Impostazioni → Misure → togli la spunta a «Misure libere»: il calcolo torna quello di prima. Versione intera di prima su GitHub: ramo `versione-stabile-2026-12-03`.
-- Nel rilievo Clementoni (piano terra) le misure rosse passano da 17 a 13. Quelle che restano sono di due tipi: differenze oltre 0,50 m e catene di misure in contrasto tra loro dove serve un dente in mezzo (tappa 2: nodo diviso).
+- Nel rilievo Clementoni (piano terra) le misure rosse passano da 17 a 13. Quelle che restano sono catene di misure in contrasto tra loro dove serve un dente in mezzo (tappa 2: nodo diviso).
 - I muri spostati da soli hanno `dma` accanto a `dm` (formato dei rilievi invariato per le versioni precedenti: lo vedono come uno spostamento fatto a mano). Prova nuova: `test/dentiauto.js`.
 
 ## 30 novembre 2026 — Sezioni: quote e scritte a distanza fissa dalla linea più esterna
