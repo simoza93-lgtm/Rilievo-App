@@ -333,6 +333,7 @@
 
 
 
+
 "use strict";
 /* ================= utilità ================= */
 const $ = s => document.querySelector(s);
@@ -3030,23 +3031,52 @@ function focusComps() { const f = new Set(), sel = ui.sel;
   if (sel && (sel.k === 'w' || sel.k === 'a')) (G.runs || []).forEach(r => { if (r.walls.some(w => w.id === sel.id) && r.comp >= 0) f.add(r.comp); });
   if (ui.guide && ui.guide.room != null) f.add(ui.guide.room);
   return f; }
-/* ---- misura guidata: stanza per stanza, in senso orario partendo dall'alto a sinistra ---- */
+/* ---- misura guidata: una stanza alla volta, in senso orario partendo dall'alto a sinistra; a fine stanza il controllo «chiude / non chiude» ---- */
+// le diagonali disegnate dentro una stanza fanno parte delle sue misure (da prendere se vuote)
+function diagItems() { const C = (G && G.comps) || [], out = [];
+  ((G && G.dims) || []).forEach(q => { if (!q.dg) return; const m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], c = C.findIndex(k => k.room && m[0] >= k.bbox[0] && m[0] <= k.bbox[2] && m[1] >= k.bbox[1] && m[1] <= k.bbox[3]); if (c < 0) return;
+    const hb = {kind:'q', id:q.d.id}; out.push({H:true, face:m[1], a:m[0], b:m[0], sg:1, comp:c, hb, k:hbKey(hb), st:q.meas > 0 ? 'm' : 'x', val:q.meas > 0 ? q.meas : NaN, bad:q.meas > 0 && Math.abs(q.diff || 0) > TOL, dif:q.diff}); });
+  return out; }
 function guideList() { const C = (G && G.comps) || [], cen = c => [(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2];
-  return measItems().filter(x => x.st === 'x' && x.hb && C[x.comp]).map(x => { const [cx, cy] = cen(C[x.comp]), al = (x.a + x.b) / 2, px = x.H ? al : x.face, py = x.H ? x.face : al;
+  return measItems().concat(diagItems()).filter(x => x.st === 'x' && x.hb && C[x.comp]).map(x => { const [cx, cy] = cen(C[x.comp]), al = (x.a + x.b) / 2, px = x.H ? al : x.face, py = x.H ? x.face : al;
     const a = Math.atan2(py - cy, px - cx) * 180 / Math.PI; x.ang = ((135 - a) % 360 + 360) % 360; return x; }); }
 function guideCount() { return guideList().length; }
+const stanzaNome = i => { const c = (G.comps || [])[i]; return c && c.rec && c.rec.nome ? c.rec.nome : 'Stanza ' + (i + 1); };
+// «Ambiente 3: 4 di 7»: misure fatte (scritte o ricavate) su quelle da prendere quando si è entrati nella stanza
+function stanzaConta(i, N) { const I = measItems().concat(diagItems()).filter(x => x.comp === i && x.hb && (x.st === 'm' || x.st === 'x')), x = I.filter(y => y.st === 'x').length, tot = Math.max(N || 0, I.length); return {fatte:tot - x, tot}; }   // il totale resta quello di quando si entra nella stanza: le misure ricavate contano come fatte
+function guideEtichetta() { const g = ui.guide; return g && g.room != null && g.tot ? `${stanzaNome(g.room)}: ${g.fatte} di ${g.tot}` : ''; }
 function updGuide() { const b = document.querySelector('[data-guide]'); if (!b) return; b.classList.toggle('on', !!ui.guide); const n = ui.guide ? (ui.guide.left || 0) : guideCount();
-  const sp = b.querySelector('span'); if (sp) sp.textContent = n ? `Prossima (${n})` : 'Prossima'; }
+  const sp = b.querySelector('span'); if (sp) sp.textContent = ui.guide && guideEtichetta() ? guideEtichetta() : n ? `Prossima (${n})` : 'Prossima'; }
+// la stanza «chiude»? Solo dalle misure (scritte o ricavate da quelle scritte, mai dal disegno): la somma dei lati orizzontali con la stanza sopra e quella con la stanza sotto devono dare lo stesso (idem per i verticali).
+// Un dente automatico (w.dma) spiega la differenza che porta. Se manca anche una sola misura di un asse, quell'asse non si giudica.
+function stanzaChiude(i) { const per = new Map(), T = G.T, dente = {true:0, false:0};
+  measItems().forEach(it => { if (it.comp === i && it.r && !it.o && !it.pil) { if (!per.has(it.r)) per.set(it.r, []); per.get(it.r).push(it); } });
+  const asse = {true:{1:0, '-1':0, ok:true}, false:{1:0, '-1':0, ok:true}};
+  per.forEach((I, r) => { const tot = I.find(x => x.hb && x.hb.kind === 'r'), resto = I.filter(x => x !== tot), a = asse[!!r.H];
+    const ok = x => x.st === 'm' || x.st === 'd', v = tot && ok(tot) ? tot.val : resto.length && resto.every(ok) ? resto.reduce((t, x) => t + x.val, 0) : NaN;
+    if (v > 0) a[r.sg] += v; else a.ok = false; });
+  (piano().walls || []).forEach(w => { if (!w.dma) return; const I = T && T.info.get(w.id); if (I && [...per.keys()].some(r => r.walls.some(x => x.id === w.id))) dente[!I.H] += Math.abs(num(w.dm)); });
+  const dir = {true:'orizzontali', false:'verticali'}, no = [], si = [];
+  const male = measItems().concat(diagItems()).filter(x => x.comp === i && x.bad).map(x => Math.abs((x.r ? x.r.diff : x.dif) || 0));   // una misura scritta che non torna con le altre (NON APPLICATA)
+  [true, false].forEach(H => { const a = asse[H]; if (!a.ok || !(a[1] > 0) || !(a['-1'] > 0)) return; const d = Math.abs(a[1] - a['-1']), res = Math.max(0, d - dente[H] - TOL);
+    if (res > 0) no.push(`mancano ${f2(d - dente[H])} m sui lati ${dir[H]} (${f2(a['-1'])} m e ${f2(a[1])} m)`); else si.push(Math.max(0, d - dente[H])); });
+  if (male.length) no.push(`${male.length > 1 ? male.length + ' misure non tornano' : 'una misura non torna'} con le altre (fino a ${f2(Math.max(...male))} m)`);
+  if (!no.length && !si.length) return null;
+  const dt = dente[true] + dente[false];
+  return no.length ? `${stanzaNome(i)} non chiude: ${no.join('; ')}.` : `${stanzaNome(i)} chiude: scarto ${f2(Math.max(...si))} m${dt > 0.005 ? ' (con un dente di ' + f2(dt) + ' m)' : ''}.`; }
 function startGuide() { closeInline(true); const f = [...focusComps()]; ui.guide = {skip:new Set(), room:f.length ? f[0] : null}; ui.sel = null; renderSide(); guideNext(); }
 function stopGuide() { if (!ui.guide) return; ui.guide = null; draw(); updGuide(); }
 function guideNext() { const g = ui.guide; if (!g) return; const C = G.comps || [], cen = c => [(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2];
-  const L = guideList().filter(x => !g.skip.has(x.k));
-  if (!L.length) { ui.guide = null; draw(); updGuide(); toast(g.skip.size ? 'Fatto: restano solo le misure che hai saltato.' : 'Fatto: tutte le misure interne sono state prese.'); return; }
+  const tutte = guideList(), L = tutte.filter(x => !g.skip.has(x.k));
+  // finita la stanza (niente più da prendere, nemmeno saltate): controllo di chiusura, una volta sola
+  const chk = g.cur && g.curRoom === g.room && g.room != null && g.chk !== g.room && !tutte.some(x => x.comp === g.room) ? (g.chk = g.room, stanzaChiude(g.room)) : null;
+  if (!L.length) { ui.guide = null; draw(); updGuide(); toast((chk ? chk + ' ' : '') + (g.skip.size ? 'Fatto: restano solo le misure che hai saltato.' : 'Fatto: tutte le misure interne sono state prese.')); return; }
   let inR = L.filter(x => x.comp === g.room);
   if (!inR.length) { const rooms = [...new Set(L.map(x => x.comp))], ref = C[g.room] ? cen(C[g.room]) : null;
-    rooms.sort((a, b) => { const A = cen(C[a]), B = cen(C[b]); return ref ? Math.hypot(A[0] - ref[0], A[1] - ref[1]) - Math.hypot(B[0] - ref[0], B[1] - ref[1]) : (B[1] - A[1]) || (A[0] - B[0]); });
+    rooms.sort((a, b) => { const A = cen(C[a]), B = cen(C[b]); return ref ? Math.hypot(A[0] - ref[0], A[1] - ref[1]) - Math.hypot(B[0] - ref[0], B[1] - ref[1]) : (A[1] - B[1]) || (A[0] - B[0]); });
     g.room = rooms[0]; inR = L.filter(x => x.comp === g.room); }
-  const dopo = x => x.hb.kind === 'r' ? 0 : 1; inR.sort((a, b) => (dopo(a) - dopo(b)) || (a.ang - b.ang)); const it = inR[0]; g.cur = it.k; g.left = L.length;
+  const dopo = x => x.hb.kind === 'r' ? 0 : x.hb.kind === 'q' ? 2 : 1; inR.sort((a, b) => (dopo(a) - dopo(b)) || (a.ang - b.ang)); const it = inR[0]; g.cur = it.k; g.curRoom = g.room; g.left = L.length; g.N = g.N || {}; Object.assign(g, stanzaConta(g.room, g.N[g.room])); g.N[g.room] = g.tot;
+  if (chk) toast(chk);
   // se il tratto è fuori dallo schermo la vista si sposta
   const al = (it.a + it.b) / 2, wx = it.H ? al : it.face, wy = it.H ? it.face : al, px = SX(wx), py = SY(wy);
   if (px < 60 || px > ui.W - 60 || py < 60 || py > ui.H - 60) { ui.view.x = wx - ui.W / 2 / ui.view.s; ui.view.y = wy - ui.H / 2 / ui.view.s; }
@@ -3219,7 +3249,8 @@ function draw() {
   if (ui.bgCal && ui.bgCal.a) s += `<circle cx="${X(ui.bgCal.a[0])}" cy="${Y(ui.bgCal.a[1])}" r="6" fill="none" stroke="var(--bad)" stroke-width="2.5"/>`;
   const selRoom = ui.sel && ui.sel.k === 'r' ? (pl.rooms || []).find(r => r.id === ui.sel.id) : null;
   if (selRoom && G.comps[selRoom._c]) { /* evidenzia l'ambiente */ const cc = G.comps[selRoom._c]; s += `<g fill="var(--accbg)">` + roomRects(cc) + '</g>'; }
-  const selPieno = selRoom && G.comps[selRoom._c] && !G.comps[selRoom._c].room;
+  if (ui.guide && ui.guide.room != null && !selRoom && G.comps[ui.guide.room]) s += `<g fill="var(--accbg)">` + roomRects(G.comps[ui.guide.room]) + '</g>';   // stanza della misura guidata
+  const selPieno = selRoom &&G.comps[selRoom._c] && !G.comps[selRoom._c].room;
   const lv = l => !lOff(l === 'R' ? 'R' : l === 'P' ? 'P' : l === 'W' ? 'W' : l === 'E' ? 'E' : 'I');   // muri, ringhiere, superfici e infissi per layer
   s += `<g fill="${GN ? '#9a9ea6' : 'var(--wI)'}" fill-opacity=".6">` + (G.fpolys || []).filter(poly => poly.l === 'E' && lv('E')).map(poly => `<path fill-rule="evenodd" d="${poly.map(r => 'M' + r.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' L') + ' Z').join(' ')}"/>`).join('')
     + G.fills.filter(b => b[4] === 'E' && lv('E')).map(b => `<rect x="${X(b[0])}" y="${Y(b[3])}" width="${(b[2] - b[0]) * v.s + 0.3}" height="${(b[3] - b[1]) * v.s + 0.3}"/>`).join('') + '</g>';
@@ -3815,7 +3846,7 @@ function openInline(hb) {
   // finestra «Modifica misura»: numero grande in metri e tastierino (niente tastiera del tablet)
   const sub = kind === 'pil' ? 'Pilastro · distanza dal muro ' + (hb.ax === 'x' ? (hb.s > 0 ? 'a sinistra' : 'a destra') : (hb.s > 0 ? 'sotto' : 'sopra')) : kind === 'ob' ? (() => { const w = pl.walls.find(x => x.id === hb.id); return 'Muro obliquo · lunghezza ' + (w && w.rif === 'est' ? 'della faccia esterna' : w && w.rif === 'asse' ? "dell'asse" : 'della faccia interna'); })() : kind === 'par' ? 'Parallela · distanza dalla linea' : kind === 'il' ? 'Linea · lunghezza (resta fermo il punto da cui sei partito)' : kind === 'sp' ? (hb.side === 'a' ? 'Parziale · dal muro al primo gradino (o al bordo della scala)' : 'Parziale · dalla scala al muro') : kind === 'w' ? (() => { const ap = apOf(hb.ap); return ap && ap.tipo === 'finestra' && ap.inc ? 'Finestra incassata · luce (parte stretta, dove sta l\'infisso)' : 'Larghezza del vano'; })() : kind === 'w2' ? 'Finestra incassata · larghezza della parte larga' : kind === 'ris' ? (() => { const f = dimAp(pl, hb.ap), I = f && G.T.info.get(f.w.id); return 'Finestra incassata · risega ' + (I && !I.H ? 'in basso' : 'a sinistra') + ': dal bordo largo al bordo della luce'; })() : kind === 'q' ? ((pl.dims || []).some(x => x.id === hb.id && x.dg) ? 'Diagonale tra due spigoli' : 'Quota libera') : kind === 'p' ? (hb.last ? 'Parziale · ultimo tratto del lato' : 'Parziale · tratto di muro') : hb.fac ? 'Totale esterno della facciata' :
     (() => { const r = (G.runs || []).find(x => x.key === hb.key); if (!r) return 'Lato del muro'; const c = r.comp >= 0 && G.comps[r.comp] && G.comps[r.comp].rec ? ' · ' + G.comps[r.comp].rec.nome : ''; return (r.chain ? 'Totale del lato · ' : '') + tipoNome(r.walls[0]) + ', ' + latoNome(r) + c; })();
-  const gdx = ui.guide ? `Misura guidata · ${ui.guide.left} da prendere · ` : '';
+  const gdx = ui.guide ? `Misura guidata · ${guideEtichetta() || ui.guide.left + ' da prendere'} · ` : '';
   const prK = kind === 'r' ? 'r:' + hb.key : kind === 'q' ? 'q:' + hb.id : kind === 'ob' ? 'o:' + hb.id : kind === 'p' && hb.last ? 'l:' + hb.rk : null;
   const pop = document.createElement('div'); pop.id = 'inl'; pop.className = 'mpop' + (ui.guide ? ' guide ' + (ui.guide.px > window.innerWidth / 2 ? 'gl' : 'gr') : '');
   pop.innerHTML = `<div class="mbox" role="dialog" aria-label="Modifica misura"><div class="mhd"><div><div class="mt">Modifica misura</div><div class="ms">${esc(gdx + sub)}</div></div><button class="mx" data-k="x" aria-label="Chiudi">✕</button></div>

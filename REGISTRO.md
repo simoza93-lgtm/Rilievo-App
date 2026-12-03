@@ -10,6 +10,13 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - Le misure esterne non hanno il tasto: le interne comandano sempre, le esterne servono solo da verifica.
 - Rilievi senza misure respinte: niente cambia. Dati dei rilievi invariati (cambia solo l'ordine `mord`, già salvato). Prova nuova: `test/priorita.js`.
 
+## 4 dicembre 2026 — Misura guidata stanza per stanza e controllo di chiusura
+- **«Prossima» ora lavora una stanza alla volta:** chiede tutte le misure della stanza (lati, parziali, larghezze dei vani, diagonali ancora vuote) e solo dopo passa a quella più vicina. Si parte dall'ambiente selezionato; senza selezione, da quello in basso a sinistra (prima partiva da quello in alto). Le misure già scritte o ricavate non si richiedono; quelle saltate restano da fare.
+- **Dove si legge:** il tasto «Prossima» diventa «Ambiente 3: 4 di 7» (misure fatte, scritte o ricavate, sul totale di quando sei entrato nella stanza) e la stessa scritta sta nella finestra «Modifica misura» al posto di «N da prendere». La stanza in corso è colorata di azzurro nel disegno.
+- **Controllo a fine stanza:** quando la stanza non ha più misure da prendere compare un avviso: «Ambiente 3 chiude: scarto 0,02 m» oppure «Ambiente 3 non chiude: mancano 0,15 m sui lati orizzontali (4,05 m e 3,90 m)». Si confrontano i lati opposti (somma dei lati con la stanza sopra contro quelli con la stanza sotto, e lo stesso a destra e a sinistra) con le sole misure (scritte o ricavate da quelle scritte, mai dal disegno), tolleranza 0,03 m. Un dente automatico (`w.dma`) tra i muri della stanza spiega la differenza che porta e l'avviso lo dice «(con un dente di 0,15 m)». Una misura scritta che non torna con le altre (rossa, «NON APPLICATA») o una diagonale che non combacia fanno dire «non chiude». Se un lato non ha misura l'asse non si giudica; se non resta niente da giudicare, niente avviso.
+- Se una misura resta saltata nella stanza, l'avviso non compare. Le misure libere (`ui.mlib`) non cambiano come funziona la guida.
+- Prova nuova: `test/guidastanza.js` (tre stanze in fila, partenza dalla selezionata, misura saltata, dente, diagonale giusta e storta). Cambiano di proposito gli attesi di `mn` e `totali` (nel titolo della finestra «N da prendere» diventa «Ambiente: x di y»).
+
 ## 1 dicembre 2026 — Il codice dell'app nel grafo di graphify
 - graphify non legge i file `.html`: nel grafo non c'era il codice dell'app.
 - `grafo/estrai.js` copia il codice di `index.html` in `grafo/app.js`, con gli stessi numeri di riga. La copia serve solo al grafo, non va modificata e l'app non cambia.

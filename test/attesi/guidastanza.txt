@@ -1,0 +1,25 @@
+== tre_stanze ["AX 2","AX 3","AX 1"]
+Xa ["AX 2: 0 di 4 | AX 2: 0 di 4 · Xrale, lato sotto · AX 2","AX 2: 2 di 4 | AX 2: 2 di 4 · Xo, lato Xo · AX 2","AX 3: 0 di 2 | AX 3: 0 di 2 · Xrale, lato sotto · AX 3","AX 1: 0 di 2 | AX 1: 0 di 2 · Xrale, lato sotto · AX 1"]
+avvisi ["AX 2 chiude: scarto 0,00 m.","AX 3 chiude: scarto 0,00 m.","AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese."]
+fine null AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese.
+== parte_dalla_Xnata ["AX 2","AX 3","AX 1"]
+Xa ["AX 3: 0 di 4 | AX 3: 0 di 4 · Xrale, lato sotto · AX 3","AX 3: 2 di 4 | AX 3: 2 di 4 · Xo, lato Xo · AX 3","AX 2: 0 di 2 | AX 2: 0 di 2 · Xrale, lato sotto · AX 2","AX 1: 0 di 2 | AX 1: 0 di 2 · Xrale, lato sotto · AX 1"]
+avvisi ["AX 3 chiude: scarto 0,00 m.","AX 2 chiude: scarto 0,00 m.","AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese."]
+fine null AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese.
+== con_una_X ["AX 2","AX 3","AX 1"]
+Xa ["AX 2: 0 di 4 | AX 2: 0 di 4 · Xrale, lato sotto · AX 2","AX 2: 0 di 4 | AX 2: 0 di 4 · Xo, lato Xo · AX 2","AX 2: 2 di 4 | AX 2: 2 di 4 · Xrale, lato sopra · AX 2","AX 3: 0 di 2 | AX 3: 0 di 2 · Xrale, lato sotto · AX 3","AX 1: 0 di 2 | AX 1: 0 di 2 · Xrale, lato sotto · AX 1"]
+avvisi ["AX 2 chiude: scarto 0,00 m.","AX 3 chiude: scarto 0,00 m.","AX 1 chiude: scarto 0,00 m. Fatto: X solo le misure che hai X."]
+fine null AX 1 chiude: scarto 0,00 m. Fatto: X solo le misure che hai X.
+== con_dente ["AX 2","AX 1"]
+Xa ["AX 2: 1 di 3 | AX 2: 1 di 3 · Xrale, lato Xo · AX 2","AX 1: 1 di 4 | AX 1: 1 di 4 · Xrale, lato Xo · AX 1","AX 1: 3 di 4 | AX 1: 3 di 4 · Xo, lato sopra · AX 1"]
+avvisi ["AX 2 chiude: scarto 0,00 m.","AX 1 chiude: scarto 0,00 m (con un dente di 0,15 m). Fatto: tutte le misure X sono state prese."]
+fine null AX 1 chiude: scarto 0,00 m (con un dente di 0,15 m). Fatto: tutte le misure X sono state prese.
+== Xle_giusta ["AX 1"]
+Xa ["AX 1: 0 di 5 | AX 1: 0 di 5 · Xrale, lato sotto · AX 1","AX 1: 2 di 5 | AX 1: 2 di 5 · Xrale, lato Xo · AX 1","AX 1: 4 di 5 | AX 1: 4 di 5 · DXe tra due X"]
+avvisi ["AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese."]
+fine null AX 1 chiude: scarto 0,00 m. Fatto: tutte le misure X sono state prese.
+== Xle_storta ["AX 1"]
+Xa ["AX 1: 0 di 5 | AX 1: 0 di 5 · Xrale, lato sotto · AX 1","AX 1: 2 di 5 | AX 1: 2 di 5 · Xrale, lato Xo · AX 1","AX 1: 4 di 5 | AX 1: 4 di 5 · DXe tra due X"]
+avvisi ["AX 1 non chiude: una misura non torna con le altre (fino a 0,42 m). Fatto: tutte le misure X sono state prese."]
+fine null AX 1 non chiude: una misura non torna con le altre (fino a 0,42 m). Fatto: tutte le misure X sono state prese.
+errors []
