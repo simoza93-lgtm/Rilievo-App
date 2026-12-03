@@ -366,7 +366,7 @@ const DEF_AP = {finestra:{l:'1,20', h:'1,40', dav:'0,90'}, incassata:{l:'1,20', 
 
 /* ================= stato ================= */
 let R, G = null, tab = 'pianta';
-const ui = {sezT:(() => { try { return localStorage.getItem('rilievo-stema') || null; } catch (e) { return null; } })(), pamb:(() => { try { return localStorage.getItem('rilievo-pamb') !== '0'; } catch (e) { return true; } })(), pnew:(() => { try { return localStorage.getItem('rilievo-pstile') === 'nuova'; } catch (e) { return false; } })(), mnew:(() => { try { return localStorage.getItem('rilievo-mstile') !== 'classico'; } catch (e) { return true; } })(), labels:(() => { try { return localStorage.getItem('rilievo-etichette') !== '0'; } catch (e) { return true; } })(), mode:'draw', newType:'P', view:{x:-2, y:-2, s:45}, sel:null, W:800, H:560, undo:[], nbb:new Map()};
+const ui = {sezT:(() => { try { return localStorage.getItem('rilievo-stema') || null; } catch (e) { return null; } })(), pamb:(() => { try { return localStorage.getItem('rilievo-pamb') !== '0'; } catch (e) { return true; } })(), pnew:(() => { try { return localStorage.getItem('rilievo-pstile') === 'nuova'; } catch (e) { return false; } })(), mlib:(() => { try { return localStorage.getItem('rilievo-mlib') !== '0'; } catch (e) { return true; } })(), mnew:(() => { try { return localStorage.getItem('rilievo-mstile') !== 'classico'; } catch (e) { return true; } })(), labels:(() => { try { return localStorage.getItem('rilievo-etichette') !== '0'; } catch (e) { return true; } })(), mode:'draw', newType:'P', view:{x:-2, y:-2, s:45}, sel:null, W:800, H:560, undo:[], nbb:new Map()};
 
 function blank() {
   return {nome:'', indirizzo:'', data:today(), fg:'', pla:'', sub:'', P:'0,30', T:'0,10', incP:'0,15', rai:'8', hA:'2,70', hC:'2,40',
@@ -1144,7 +1144,7 @@ function undoDm(pl) {
   pl.walls = pl.walls.filter(x => !x.jg);
   pl.nodes.filter(n2 => n2.jn).forEach(n2 => pl.walls.forEach(x => { if (x.a === n2.id) x.a = n2.jn; if (x.b === n2.id) x.b = n2.jn; }));
   pl.nodes = pl.nodes.filter(n2 => !n2.jn);
-  pl.nodes.forEach(nn => { if (nn.sx || nn.sy) { nn.x = r4(nn.x - (nn.sx || 0)); nn.y = r4(nn.y - (nn.sy || 0)); } delete nn.sx; delete nn.sy; }); }
+  pl.nodes.forEach(nn => { if (nn.sx || nn.sy) { nn.x = r4(nn.x - (nn.sx || 0)); nn.y = r4(nn.y - (nn.sy || 0)); } delete nn.sx; delete nn.sy; delete nn.sxa; delete nn.sya; }); }
 function applyDm(pl) { DMSKIP = new Set(); const T0 = topo(pl), moved = [];
   pl.walls.forEach(w => { const d = num(w.dm), I = T0.info.get(w.id); if (!(Math.abs(d) > 1e-9) || !I) return;
     ['a', 'b'].forEach(e => { const id = w[e], node = T0.N.get(id);
@@ -1154,11 +1154,37 @@ function applyDm(pl) { DMSKIP = new Set(); const T0 = topo(pl), moved = [];
     moved.push([w, d]); });
   const T = topo(pl);
   moved.forEach(([w, d]) => { const I = T.info.get(w.id); if (!I) { DMSKIP.add(w.id); return; }
-    [I.a, I.b].forEach(nn => { if (I.H) { nn.y = r4(nn.y + d); nn.sy = r4((nn.sy || 0) + d); } else { nn.x = r4(nn.x + d); nn.sx = r4((nn.sx || 0) + d); } }); });
+    [I.a, I.b].forEach(nn => { if (I.H) { nn.y = r4(nn.y + d); nn.sy = r4((nn.sy || 0) + d); if (w.dma) nn.sya = r4((nn.sya || 0) + d); } else { nn.x = r4(nn.x + d); nn.sx = r4((nn.sx || 0) + d); if (w.dma) nn.sxa = r4((nn.sxa || 0) + d); } }); });
   pl.walls.filter(x => x.jg).forEach(x => { const a = T.N.get(x.a) || pl.nodes.find(n => n.id === x.a), b = pl.nodes.find(n => n.id === x.b);   // il raccordo va dal nodo fermo a quello spostato; a < b come per gli altri muri
     if (a && b && ((isH(a, b) && b.x < a.x) || (!isH(a, b) && b.y < a.y))) { const t = x.a; x.a = x.b; x.b = t; } }); }
 // di quanto un tratto da P a Q si è allungato per lo spostamento dei muri attaccati (da togliere al confronto con la misura scritta)
-const dShift = (P, Q, H) => H ? (Q.sx || 0) - (P.sx || 0) : (Q.sy || 0) - (P.sy || 0);
+const dShift = (P, Q, H) => H ? ((Q.sx || 0) - (Q.sxa || 0)) - ((P.sx || 0) - (P.sxa || 0)) : ((Q.sy || 0) - (Q.sya || 0)) - ((P.sy || 0) - (P.sya || 0));
+// Misure libere: ogni misura vale, cede lo schizzo. Una misura che non torna solo perché lo schizzo teneva due muri in linea
+// sposta di lato il muro (dente, w.dm con w.dma = automatico) della differenza; i denti automatici si ricalcolano a ogni giro.
+let LASTREJ = [], LASTACC = [];
+const DENTE_MAX = 0.50;   // sopra questa differenza non è un dente: lo schizzo non si tocca e la misura resta NON APPLICATA (può essere un errore di battuta)
+const dmGiu = (T, w, id, I) => (T.at.get(id) || []).some(o => { if (o === w || isObl(o)) return false; const xa = T.N.get(o.a), xb = T.N.get(o.b); return xa && xb && isH(xa, xb) === I.H; });
+function dmAuto(pl, T) { const X = new Map(), Y = new Map();
+  pl.walls.forEach(w => { const d = num(w.dm), I = T.info.get(w.id); if (!w.dma || !(Math.abs(d) > 1e-9) || !I) return;
+    [w.a, w.b].forEach(id => { const m = I.H ? Y : X; m.set(id, (m.get(id) || 0) + d); }); });   // per le misure si sposta l'estremo del muro (anche dove nasce un raccordo): una misura che parte da lì vale dal muro spostato
+  return {X, Y}; }
+function solveLibero(pl, ext) {
+  pl.walls.forEach(w => { if (w.dma) { delete w.dm; delete w.dma; } });
+  solve(pl, ext);
+  if (!ui.mlib || !REJ.size) return;
+  const tried = new Set();
+  for (let it = 0; it < 12; it++) {
+    const c = LASTREJ.find(x => !tried.has(x.k) && Math.abs(x.delta) > TOL && Math.abs(x.delta) <= DENTE_MAX); if (!c) break;
+    tried.add(c.k);
+    const T = topo(pl), cand = [];
+    [[c.ni, -1], [c.nj, 1]].forEach(([id, sg]) => (T.at.get(id) || []).forEach(w => { const I = T.info.get(w.id);
+      if (!I || I.H === c.X || (num(w.dm) && !w.dma) || (w.a !== id && w.b !== id) || cand.some(z => z.w === w)) return;
+      cand.push({w, sg, n:LASTACC.filter(q => q.X === c.X && [w.a, w.b].some(e => e === q.ni || e === q.nj)).length}); }));
+    for (let k = cand.length - 1; k >= 0; k--) if (cand[k].n) cand.splice(k, 1);   // un muro già legato ad altre misure si lascia stare
+    if (!cand.length) continue;
+    cand.sort((u, v) => u.n - v.n || v.sg - u.sg); const {w, sg} = cand[0], old = w.dma ? w.dm : null;
+    w.dm = String(r4((old ? num(old) : 0) + sg * c.delta)).replace('.', ','); w.dma = 1; solve(pl, ext);
+    if (REJ.has(c.k)) { if (old != null) { w.dm = old; w.dma = 1; } else { delete w.dm; delete w.dma; } solve(pl, ext); } } }
 function solve(pl, extKeys) {
   const n = pl.nodes.length; if (!n) return;
   const T = topo(pl), idx = new Map(pl.nodes.map((nn, i) => [nn.id, i]));
@@ -1215,6 +1241,8 @@ function solve(pl, extKeys) {
       const pa = dimPt(pl, T, d.a), pb = dimPt(pl, T, d.b), ax = d.H ? 0 : 1, s = Math.sign(pb[ax] - pa[ax]) || 1;
       cons.push({k, X:d.H, i:idx.get(ra.n), j:idx.get(rb.n), val:s * v - rb.off + ra.off, ext:false}); }
   });
+  const AUT = dmAuto(pl, T);   // denti automatici: la misura vale tra i muri già spostati, quindi nel calcolo si toglie lo spostamento
+  if (AUT.X.size || AUT.Y.size) cons.forEach(c => { const m = c.X ? AUT.X : AUT.Y; c.val -= (m.get(pl.nodes[c.j].id) || 0) - (m.get(pl.nodes[c.i].id) || 0); });
   const ordered = cons.filter(c => !c.ext).concat(cons.filter(c => c.ext));
   // ogni misura entra solo se torna con quelle inserite prima: le precedenti restano bloccate
   const rejected = new Set();
@@ -1274,6 +1302,9 @@ function solve(pl, extKeys) {
   }
   const xs = ax.sol, ys = ay.sol;
   REJ = rejected;
+  const dlt = c => { const q = c.X ? xs : ys; return c.val - (q[c.j] - q[c.i]); };   // misure respinte (di quanto mancano) e accettate, per i denti automatici
+  LASTREJ = ordered.filter(c => rejected.has(c.k) && !c.ext && c.k.slice(0, 2) !== 'e:').map(c => ({k:c.k, X:c.X, ni:pl.nodes[c.i].id, nj:pl.nodes[c.j].id, delta:dlt(c)}));
+  LASTACC = ordered.filter(c => !rejected.has(c.k)).map(c => ({X:c.X, ni:pl.nodes[c.i].id, nj:pl.nodes[c.j].id}));
   // quote ricavate dalle sole misure: non cambiano se si stravolge lo schizzo
   const B1 = base(true), x1 = solveWith(B1.X, ax.acc), y1 = solveWith(B1.Y, ay.acc);
   DETX = new Map(pl.nodes.map((nn, i) => [nn.id, x1[i] - xs[i]])); DETY = new Map(pl.nodes.map((nn, i) => [nn.id, y1[i] - ys[i]]));
@@ -2698,7 +2729,7 @@ function recompute() {
     + pl.walls.filter(w => isObl(w) && String(w.rient || '').trim()).map(w => { const F = G && G.oblFace && G.oblFace.get(w.id); return F ? F.fd.map(v => v.toFixed(4)).join() : ''; }).join()
     + (pl.walls.some(isObl) ? pl.nodes.map(n => n.x.toFixed(4) + ',' + n.y.toFixed(4)).join(';') : '');   // con un muro obliquo gli estremi delle facce dipendono da dove stanno i nodi: si ripete finché non si fermano
   for (let k = 0; k < 6; k++) {
-    const oc0 = oc(); undoDm(pl); solve(pl, ext); applyDm(pl); placeAps(pl); G = geometry(pl); resnap();
+    const oc0 = oc(); undoDm(pl); solveLibero(pl, ext); applyDm(pl); placeAps(pl); G = geometry(pl); resnap();
     const ne = new Set(G.runs.filter(r => r.ext).map(r => r.key)), oblOk = !(pl.walls.some(isObl) || (pl.dims || []).some(d => d.dg && num(d.v) > 0)) || oc() === oc0;
     if (ne.size === ext.size && [...ne].every(x => ext.has(x)) && oblOk) break;
     ext = ne;
@@ -2712,6 +2743,7 @@ function recompute() {
   if (syncVarchi(pl)) { placeAps(pl); G = geometry(pl); }
   G.warns.push(...(ui.varcoWarn || []));
   DMSKIP.forEach(id => G.warns.push({w:id, t:'Spostamento di lato non applicato a questo muro.'}));
+  pl.walls.filter(w => w.dma && num(w.dm)).forEach(w => G.warns.push({w:w.id, t:`Dente di ${f2(Math.abs(num(w.dm)))} m creato da solo (${tipoNome(w)}) perché la misura che hai scritto non tornava con il disegno. Sparisce se togli la misura.`}));
   syncRooms(pl, G);
   // vano scala al piano di arrivo: è un foro nel solaio
   G.comps.forEach(c => { c.foro = 0; c.pil = 0; });
@@ -4765,7 +4797,7 @@ function renderMsgs() {
   const list = [...G.errs.map(x => ({...x, c:'e'})), ...G.warns.map(x => ({...x, c:'w'}))];
   el.innerHTML = `<div class="cardh">Controlli</div>` + (piano().walls.length ? (list.map(m).join('') || '<div class="msg o">Nessuna incongruenza evidente.</div>') : '<div class="mut">Ancora nessun muro.</div>');
 }
-function setW(w, path, v) { const ps = path.split('.'); if (ps[0] === 'ap') { const x = w.ap.find(y => y.id === ps[1]); if (x) { x[ps[2]] = v;
+function setW(w, path, v) { const ps = path.split('.'); if (path === 'dm') delete w.dma; if (ps[0] === 'ap') { const x = w.ap.find(y => y.id === ps[1]); if (x) { x[ps[2]] = v;
   if (ps[2] === 'd') { delete x.pos; if (String(v).trim()) delete x.dp; } if (ps[2] === 'l' && String(v).trim()) delete x.lp;
   if (ps[2] === 'l2') { if (String(v).trim()) delete x.l2p; else { x.l2 = fN((num(x.l) || 1.20) + 0.40); x.l2p = true; } }
   if (ps[2] === 'inc' && v) { if (!(num(x.l2) > num(x.l))) { x.l2 = fN((num(x.l) || 1.20) + 0.40); x.l2p = true; }   // parte larga proposta: 20 cm per lato
@@ -4808,6 +4840,7 @@ function renderCfg() {
   <p class="hint">Va in alto nella scheda del rilievo. Vale per questo dispositivo, per tutti i rilievi.</p></div>
   <div class="card"><div class="cardh">Limiti dei controlli</div><div class="grid">${i('rai', 'RAI minimo 1/…')}${i('hA', 'Altezza min. abitabili (m)')}${i('hC', 'Altezza min. accessori (m)')}${i('pedInt', 'Scale: pedata minima sul lato interno dei gradini ritoccati (m)')}</div>
   <p class="hint">Pedata minima sul lato interno: vuoto = nessun avviso. Valori di partenza del D.M. 5 luglio 1975. Il regolamento edilizio del comune può prevedere valori diversi. Valgono per tutti i rilievi.</p></div>
+  <div class="card"><div class="cardh">Misure</div><label class="chk"><input type="checkbox" data-pref="mlib" ${ui.mlib ? 'checked' : ''}> Misure libere: ogni misura che scrivi vale; se non torna con lo schizzo l'app crea un dente (spegni per tornare al calcolo di prima)</label></div>
   <div class="card"><div class="cardh">Pianta</div><label class="chk"><input type="checkbox" data-pref="pnuova" ${ui.pnew ? 'checked' : ''}> Mod chiara: muri neri, stanze grigie (balconi e terrazzi bianchi), fondo a puntini</label>
   <p class="hint">Cambia solo la pianta a schermo: la Scheda PDF e lo script AutoCAD restano come sono. Vale per questo dispositivo.</p><label class="chk"><input type="checkbox" data-pref="mclassic" ${ui.mnew ? '' : 'checked'}> Misure con la grafica classica (caselle per ogni tratto, come prima del 9 novembre)</label>
   <p class="hint">Grafica nuova: linee di quota con il lucchetto sulle misure prese, pallini arancioni sui tratti da misurare; toccando una stanza o un muro compaiono anche le misure ricavate e le caselle da riempire. Vale per questo dispositivo.</p></div>
@@ -5212,6 +5245,7 @@ document.addEventListener('input', e => {
   else if (t.dataset.pref === 'tema') { try { localStorage.setItem('rilievo-tema', t.value); } catch (e) {} applicaTema(); }
   else if (t.dataset.pref === 'studio') { try { localStorage.setItem('rilievo-studio', t.value); } catch (e) {} }
   else if (t.dataset.pref === 'pnuova') setPnew(t.checked);
+  else if (t.dataset.pref === 'mlib') { ui.mlib = t.checked; try { localStorage.setItem('rilievo-mlib', t.checked ? '1' : '0'); } catch (e) {} if (R) update(true); }
   else if (t.dataset.pref === 'mclassic') { ui.mnew = !t.checked; try { localStorage.setItem('rilievo-mstile', t.checked ? 'classico' : 'nuovo'); } catch (e) {} }
   else if (t.dataset.o) { R.opt[t.dataset.o] = t.checked; save(); }
 });

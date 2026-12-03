@@ -8,6 +8,14 @@ rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact
 - `grafo/estrai.js` copia il codice di `index.html` in `grafo/app.js`, con gli stessi numeri di riga. La copia serve solo al grafo, non va modificata e l'app non cambia.
 - Si aggiorna tutto con `npm run grafo`.
 
+## 3 dicembre 2026 — Misure libere, tappa 1: denti automatici
+- **Prima:** se disegnavi il perimetro con un muro unico e poi misuravi una stanza più larga di quella sotto o sopra (dente esterno), la seconda misura restava rossa «NON APPLICATA».
+- **Ora:** una misura che non torna **solo perché lo schizzo teneva due muri in linea** vale lo stesso: l'app sposta di lato il muro della differenza (dente) e te lo dice nei Controlli («Dente di 0,15 m creato da solo…»). Se togli la misura, il dente sparisce. Le misure già scritte non cambiano.
+- Il dente nasce solo tra 3 cm (sotto è «fuori squadra accettato», come prima) e 0,50 m (sopra può essere un errore di battuta: resta «NON APPLICATA»). Un muro già legato ad altre misure non viene spostato da solo.
+- **Tornare indietro:** Impostazioni → Misure → togli la spunta a «Misure libere»: il calcolo torna quello di prima. Versione intera di prima su GitHub: ramo `versione-stabile-2026-12-03`.
+- Nel rilievo Clementoni (piano terra) le misure rosse passano da 17 a 13. Quelle che restano sono di due tipi: differenze oltre 0,50 m e catene di misure in contrasto tra loro dove serve un dente in mezzo (tappa 2: nodo diviso).
+- I muri spostati da soli hanno `dma` accanto a `dm` (formato dei rilievi invariato per le versioni precedenti: lo vedono come uno spostamento fatto a mano). Prova nuova: `test/dentiauto.js`.
+
 ## 30 novembre 2026 — Sezioni: quote e scritte a distanza fissa dalla linea più esterna
 - Le quote orizzontali (a 1,00 m, poi ogni 0,70 m), quelle verticali (a 1,00 m e il totale a 2,00 m), i livelli e i nomi dei piani ora partono dall'**ingombro vero** del disegno: muri, solai, scale, ascensore e quello che si vede oltre la linea. Prima partivano dai soli muri tagliati e una scala o un pezzo che sporgeva finiva sopra le quote. Vale per lo schermo, la scheda PDF e lo script AutoCAD (origine 0,0 sull'ingombro vero).
 - Il totale orizzontale resta da muro a muro.

@@ -1,0 +1,6 @@
+accese {"Xte":0,"denti":["0,15"],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.55,"face":9.55,"diff":0}],"avvisi":["Dente di 0,15 m creato da solo (Xr"]}
+spente {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.55,"face":9.4,"diff":-0.15}],"avvisi":["Misura 9,55 m (Xrale, lato sotto) "]}
+oltre_mezzo_metro {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.95,"face":9.4,"diff":-0.55}],"avvisi":["Misura 9,95 m (Xrale, lato sotto) "]}
+misura_tolta {"Xte":0,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0}],"avvisi":[]}
+un_Xtro {"Xte":1,"denti":[],"facce":[{"mis":9.4,"face":9.4,"diff":0},{"mis":9.41,"face":9.4,"diff":-0.01}],"avvisi":[]}
+errors []
