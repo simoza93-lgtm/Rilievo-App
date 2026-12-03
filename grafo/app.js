@@ -332,6 +332,7 @@
 
 
 
+
 "use strict";
 /* ================= utilità ================= */
 const $ = s => document.querySelector(s);
@@ -1108,6 +1109,42 @@ function setMeasure(pl, kind, key, v) {
     const box = {r:'fm', f:'faci', l:'fl'}[kind]; if (!pl[box]) pl[box] = {}; if (on) pl[box][key] = v; else delete pl[box][key]; }
   if (on) { if (!pl.mord.includes(k)) pl.mord.push(k); } else pl.mord = pl.mord.filter(x => x !== k);
 }
+// Misure respinte: come si chiamano, con quali misure già scritte sono in contrasto, e il tasto «Dai priorità a questa misura».
+function misuraNome(pl, k) {
+  const kind = k.slice(0, 2), key = k.slice(2), r = (G.runs || []).find(x => x.key === key), dove = r ? ` (${tipoNome(r.walls[0])}, ${latoNome(r)})` : '';
+  if (kind === 'r:') return `${f2(num((pl.fm || {})[key]))} m${dove}`;
+  if (kind === 'f:') { const fc = (G.facs || []).find(x => x.key === key); return `totale ${f2(num((pl.faci || {})[key]))} m${fc ? ' (' + fc.nome + ')' : ''}`; }
+  if (kind === 'l:') return `ultima parziale ${f2(num((pl.fl || {})[key]))} m${dove}`;
+  if (kind === 'q:') { const d = (pl.dims || []).find(x => x.id === key); return d ? `quota ${f2(num(d.v))} m` : 'una quota'; }
+  const w = pl.walls.find(x => x.id === key);
+  if (kind === 'o:') return w ? `muro obliquo ${f2(num(w.mis))} m` : 'un muro obliquo';
+  if (kind === 'e:') return w ? `rientro del muro obliquo ${f2(num(w.rient))} m` : 'un rientro';
+  return 'una misura'; }
+// con quali misure già accettate è in contrasto: si toglie dalle accettate tutto quello che non serve a farla respingere (le più recenti per prime)
+function spiegaConflitto(pl, k) {
+  const L = LASTCONS, c = L && REJ.has(k) ? L.all.find(x => x.k === k) : null; if (!c) return '';
+  if (c.ext) return 'È una misura esterna: le misure interne comandano sempre, questa serve solo da verifica.';
+  const fit = list => { const s = L.sol(c.X, list); return list.every(q => Math.abs(s[q.j] - s[q.i] - q.val) <= 0.002); };
+  let S = L.acc[c.X ? 'x' : 'y'].slice(); if (fit(S.concat([c]))) return '';
+  for (let i = S.length - 1; i >= 0; i--) { const T = S.filter((_, j) => j !== i); if (!fit(T.concat([c]))) S = T; }
+  if (!S.length) return '';
+  const s = L.sol(c.X, S), delta = c.val - (s[c.j] - s[c.i]), nomi = S.slice(0, 4).map(q => misuraNome(pl, q.k)), kind = k.slice(0, 2);
+  const mia = kind === 'r:' ? num((pl.fm || {})[k.slice(2)]) : kind === 'f:' ? num((pl.faci || {})[k.slice(2)]) : kind === 'l:' ? num((pl.fl || {})[k.slice(2)]) : NaN;
+  return `Con ${nomi.join(' e ')}${S.length > 4 ? ' e altre' : ''} (già ${S.length > 1 ? 'scritte' : 'scritta'}) ${isFinite(mia) ? `questo tratto viene ${f2(mia - delta)} m; tu hai scritto ${f2(mia)} m` : 'questa misura non torna'}: differenza ${f2(Math.abs(delta))} m.`; }
+// blocco con la spiegazione e il tasto (nei Controlli e nella finestra «Modifica misura»); vuoto se la misura non è respinta
+function prioHtml(pl, k, dk) {
+  if (!k || !REJ.has(k) || measureOrder(pl)[0] === k) return '';
+  const c = LASTCONS && LASTCONS.all.find(x => x.k === k), sp = spiegaConflitto(pl, k);
+  return `<div class="mconf">${sp ? esc(sp) + ' ' : ''}${c && c.ext ? '' : `<button class="sm" ${dk ? `data-k="prio"` : `data-prio="${esc(k)}"`}>Dai priorità a questa misura</button>`}</div>`; }
+// porta la misura in cima all'ordine (comanda lei), ricalcola e dice quali altre misure sono state messe da parte al suo posto
+function daPriorita(pl, k) {
+  const ord = measureOrder(pl); if (!ord.includes(k)) return '';
+  const prima = new Set(REJ); pushUndo();
+  pl.mord = [k].concat(ord.filter(x => x !== k)); update(true);
+  const nuove = [...REJ].filter(x => !prima.has(x) && x !== k).map(x => misuraNome(pl, x));
+  const t = `Ora comanda la misura ${misuraNome(pl, k)}.` + (REJ.has(k) ? ' Attenzione: non torna lo stesso.' : '') +
+    (nuove.length ? ` Messe da parte al suo posto (NON APPLICATE): ${nuove.join('; ')}.` : ' Nessun\'altra misura è stata messa da parte.') + ' Per tornare indietro usa Annulla.';
+  ui.prioMsg = t; toast(t); renderMsgs(); return t; }
 function gauss(A, b) {
   const n = b.length, M = A.map((row, i) => { const r = Array.from(row); r.push(b[i]); return r; });
   for (let c = 0; c < n; c++) {
@@ -1162,7 +1199,7 @@ function applyDm(pl) { DMSKIP = new Set(); const T0 = topo(pl), moved = [];
 const dShift = (P, Q, H) => H ? ((Q.sx || 0) - (Q.sxa || 0)) - ((P.sx || 0) - (P.sxa || 0)) : ((Q.sy || 0) - (Q.sya || 0)) - ((P.sy || 0) - (P.sya || 0));
 // Misure libere: ogni misura vale, cede lo schizzo. Una misura che non torna solo perché lo schizzo teneva due muri in linea
 // sposta di lato il muro (dente, w.dm con w.dma = automatico) della differenza; i denti automatici si ricalcolano a ogni giro.
-let LASTREJ = [], LASTACC = [];
+let LASTREJ = [], LASTACC = [], LASTCONS = null;   // LASTCONS: tutte le misure del calcolo + come rifare la soluzione (serve a spiegare i conflitti)
 const DENTE_GRANDE = 0.50;   // sopra questa differenza il dente si crea lo stesso, ma l'avviso dice di ricontrollare la misura (può essere un errore di battuta)
 const dmGiu = (T, w, id, I) => (T.at.get(id) || []).some(o => { if (o === w || isObl(o)) return false; const xa = T.N.get(o.a), xb = T.N.get(o.b); return xa && xb && isH(xa, xb) === I.H; });
 function dmAuto(pl, T) { const X = new Map(), Y = new Map();
@@ -1306,6 +1343,7 @@ function solve(pl, extKeys) {
   const dlt = c => { const q = c.X ? xs : ys; return c.val - (q[c.j] - q[c.i]); };   // misure respinte (di quanto mancano) e accettate, per i denti automatici
   LASTREJ = ordered.filter(c => rejected.has(c.k) && !c.ext && c.k.slice(0, 2) !== 'e:').map(c => ({k:c.k, X:c.X, ni:pl.nodes[c.i].id, nj:pl.nodes[c.j].id, delta:dlt(c)}));
   LASTACC = ordered.filter(c => !rejected.has(c.k)).map(c => ({X:c.X, ni:pl.nodes[c.i].id, nj:pl.nodes[c.j].id}));
+  { const B = B0; LASTCONS = {all:ordered, acc:{x:ax.acc, y:ay.acc}, sol:(X, list) => solveWith(X ? B.X : B.Y, list)}; }
   // quote ricavate dalle sole misure: non cambiano se si stravolge lo schizzo
   const B1 = base(true), x1 = solveWith(B1.X, ax.acc), y1 = solveWith(B1.Y, ay.acc);
   DETX = new Map(pl.nodes.map((nn, i) => [nn.id, x1[i] - xs[i]])); DETY = new Map(pl.nodes.map((nn, i) => [nn.id, y1[i] - ys[i]]));
@@ -1585,10 +1623,10 @@ function geometry(pl) {
   // muri obliqui misurati: controllo della lunghezza
   const oblBad = new Set();
   if (GG.oblFace) T.oinfo.forEach(J => { const w = J.w, v = num(w.rient); if (!(v >= 0) || !String(w.rient || '').trim()) return; const F = GG.oblFace.get(w.id); if (!F) return; const got = Math.abs(w.rax === 'x' ? F.fd[0] : F.fd[1]);
-    if (REJ.has('e:' + w.id) || Math.abs(got - v) > TOL) { oblBad.add(w.id); warns.push({w:w.id, t:`Rientro del muro obliquo ${f2(v)} m${REJ.has('e:' + w.id) ? ' NON APPLICATO (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(got)} m.`}); } });
+    if (REJ.has('e:' + w.id) || Math.abs(got - v) > TOL) { oblBad.add(w.id); warns.push({w:w.id, k:'e:' + w.id, t:`Rientro del muro obliquo ${f2(v)} m${REJ.has('e:' + w.id) ? ' NON APPLICATO (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(got)} m.`}); } });
   if (GG.oblFace) T.oinfo.forEach(J => { const w = J.w, m = num(w.mis); if (!(m > 0)) return; const F = GG.oblFace.get(w.id); if (!F) return;
     const rif = w.rif === 'est' || w.rif === 'asse' ? w.rif : 'int', got = F[rif], nm = 'Muro obliquo (' + tipoNome(w).toLowerCase() + ')';
-    if (REJ.has('o:' + w.id)) { oblBad.add(w.id); warns.push({w:w.id, t:`${nm}: lunghezza ${f2(m)} m NON APPLICATA: non torna con le misure inserite prima, che restano bloccate (da quelle viene ${f2(got)} m). Controlla questa misura o quelle già prese.`}); }
+    if (REJ.has('o:' + w.id)) { oblBad.add(w.id); warns.push({w:w.id, k:'o:' + w.id, t:`${nm}: lunghezza ${f2(m)} m NON APPLICATA: non torna con le misure inserite prima, che restano bloccate (da quelle viene ${f2(got)} m). Controlla questa misura o quelle già prese.`}); }
     else if (OBLBAD.has(w.id)) { oblBad.add(w.id); warns.push({w:w.id, t:`${nm}: la lunghezza ${f2(m)} m è più corta del tratto che le altre misure fissano già. Controlla la misura.`}); }
     else if (Math.abs(got - m) > TOL) { oblBad.add(w.id); warns.push({w:w.id, t:`${nm}: misurato ${f2(m)} m, nel disegno risolto viene ${f2(got)} m (${got - m > 0 ? '+' : ''}${Math.round((got - m) * 100)} cm). Le misure non tornano.`}); } });
 
@@ -1659,7 +1697,7 @@ function geometry(pl) {
       if (Math.abs(r.diff) > TOL) { const nm = c >= 0 && comps[c].rec ? ' · ' + comps[c].rec.nome : '';
         if (r.ext) r.verif = true;   // verifica esterna: l'avviso lo dà la facciata o la riga qui sotto
         if (r.ext) warns.push({w:r.walls[0].id, t:`Verifica esterna: misurato ${f2(r.mis)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}), dalle misure interne viene ${f2(r.face)} m, differenza ${r.diff > 0 ? '+' : ''}${Math.round(r.diff * 100)} cm. Controlla le misure interne di questo lato.`, ext:true});
-        else if (REJ.has('r:' + r.key)) warns.push({w:r.walls[0].id, t:`Misura ${f2(r.mis)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}${nm}) NON APPLICATA: non torna con le misure inserite prima, che restano bloccate (da quelle viene ${f2(r.face)} m, ${Math.abs(Math.round(r.diff * 100))} cm ${r.diff > 0 ? 'in più' : 'in meno'}). Controlla questa misura o quelle già prese.`});
+        else if (REJ.has('r:' + r.key)) warns.push({w:r.walls[0].id, k:'r:' + r.key, t:`Misura ${f2(r.mis)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}${nm}) NON APPLICATA: non torna con le misure inserite prima, che restano bloccate (da quelle viene ${f2(r.face)} m, ${Math.abs(Math.round(r.diff * 100))} cm ${r.diff > 0 ? 'in più' : 'in meno'}). Controlla questa misura o quelle già prese.`});
         else warns.push({w:r.walls[0].id, t:`Misura ${f2(r.mis)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}${nm}): nel disegno risolto viene ${f2(r.face)} m, differenza ${r.diff > 0 ? '+' : ''}${Math.round(r.diff * 100)} cm. Le misure non tornano.`}); } }
   });
   // quote parziali: sui lati interni con dei vani, tratti di muro da uno spigolo al vano, tra un vano e l'altro, dal vano allo spigolo
@@ -1686,7 +1724,7 @@ function geometry(pl) {
       else { meas = num((pl.fl || {})[r.key]); const Ap = AN.get(pv.id), Fp = ops[i - 1].F; known = !!(Ap && Ap.ok && !Fp.prop && Fp.rok && sameD(Ap.n, r.q, r.H)); }
       const pc = {i, a, b, len:b - a, nx, pv, meas, known, last:!nx}, pP = T.N.get(r.p), pQ = T.N.get(r.q), sh = (i === n ? (r.H ? pQ.sx : pQ.sy) || 0 : 0) - (i === 0 ? (r.H ? pP.sx : pP.sy) || 0 : 0);   // primo e ultimo tratto seguono lo spostamento dei muri agli estremi
       if (meas >= 0) { r.walls.forEach(x => covered.add(x.id)); pc.diff = pc.len - meas - sh;
-        if (Math.abs(pc.diff) > TOL) warns.push({w:r.walls[0].id, t:`Parziale ${f2(meas)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}${nm}${pc.last ? ', ultimo tratto' : ''})${pc.last && REJ.has('l:' + r.key) ? ' NON APPLICATA: non torna con le misure inserite prima' : ''}: nel disegno risolto viene ${f2(pc.len)} m, differenza ${pc.diff > 0 ? '+' : ''}${Math.round(pc.diff * 100)} cm.${pc.last ? ' Controlla le parziali e le larghezze dei vani di questo lato.' : ''}`}); }
+        if (Math.abs(pc.diff) > TOL) warns.push({w:r.walls[0].id, k:pc.last ? 'l:' + r.key : null, t:`Parziale ${f2(meas)} m (${tipoNome(r.walls[0])}, ${latoNome(r)}${nm}${pc.last ? ', ultimo tratto' : ''})${pc.last && REJ.has('l:' + r.key) ? ' NON APPLICATA: non torna con le misure inserite prima' : ''}: nel disegno risolto viene ${f2(pc.len)} m, differenza ${pc.diff > 0 ? '+' : ''}${Math.round(pc.diff * 100)} cm.${pc.last ? ' Controlla le parziali e le larghezze dei vani di questo lato.' : ''}`}); }
       pcs.push(pc);
     }
     r.chain = {ops, pcs, fa:ro.fa, fb:ro.fb};
@@ -1696,13 +1734,13 @@ function geometry(pl) {
     const a = dimPt(pl, T, d.a), b = dimPt(pl, T, d.b); [d.a, d.b].forEach((e, k) => { const q = k ? b : a; e.x = r4(q[0]); e.y = r4(q[1]); });
     if (d.dg) {   // diagonale tra due spigoli: distanza vera; nota se tutte e due le componenti sono fissate dalle misure
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]), tied = !!(d.a.n && d.b.n), known = tied && (d.a.n === d.b.n || (detD(d.a.n, d.b.n, true) && detD(d.a.n, d.b.n, false))), meas = num(d.v), q = {d, a, b, len, meas, known, tied, dg:true};
-      if (meas > 0) { q.diff = len - meas; if (Math.abs(q.diff) > TOL) warns.push({t:`Diagonale ${f2(meas)} m${REJ.has('q:' + d.id) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(len)} m, differenza ${q.diff > 0 ? '+' : ''}${Math.round(q.diff * 100)} cm.`
+      if (meas > 0) { q.diff = len - meas; if (Math.abs(q.diff) > TOL) warns.push({k:'q:' + d.id, t:`Diagonale ${f2(meas)} m${REJ.has('q:' + d.id) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(len)} m, differenza ${q.diff > 0 ? '+' : ''}${Math.round(q.diff * 100)} cm.`
         + (OBLBAD.has(d.id) ? ' È più corta di quanto già fissato dalle altre misure: controlla.' : ' Se le misure sono giuste la stanza è fuori squadra: seleziona la diagonale e scegli «Sistema inclinando un muro» (scegli tu il muro e quale estremo si sposta), oppure tocca il muro che non è a 90° e scegli «Rendi obliquo».')}); }
       return q; }
     const ax = d.H ? 0 : 1, len = Math.abs(b[ax] - a[ax]), ra = dimRef(pl, T, AN, d.a, d.H), rb = dimRef(pl, T, AN, d.b, d.H);
     const tied = !!(ra && rb && ra.ok && rb.ok), known = tied && (ra.n === rb.n || detD(ra.n, rb.n, d.H)), meas = num(d.v), q = {d, a, b, len, meas, known, tied};
     if (meas > 0) { q.diff = len - meas;
-      if (Math.abs(q.diff) > TOL) warns.push({t:tied ? `Quota libera ${f2(meas)} m${REJ.has('q:' + d.id) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(len)} m, differenza ${q.diff > 0 ? '+' : ''}${Math.round(q.diff * 100)} cm.`
+      if (Math.abs(q.diff) > TOL) warns.push({k:'q:' + d.id, t:tied ? `Quota libera ${f2(meas)} m${REJ.has('q:' + d.id) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}: nel disegno risolto viene ${f2(len)} m, differenza ${q.diff > 0 ? '+' : ''}${Math.round(q.diff * 100)} cm.`
         : `Quota libera ${f2(meas)} m: ha un estremo non agganciato a uno spigolo, il disegno non la segue (dallo schizzo ${f2(len)} m). Nello script si scrive la misura presa.`}); }
     return q; });
   const facs = facades(pl, T), wOut = new Map();
@@ -1734,7 +1772,7 @@ function geometry(pl) {
     fc.det = fc.sumInt != null || detD(fc.A.id, fc.B.id, fc.H);
     if (fc.mi > 0 || fc.mis > 0) fc.walls.forEach(x => covered.add(x.id));
     if (fc.mi > 0) { const ref = fc.sumInt != null ? fc.sumInt : fc.totInt; fc.diffI = ref - fc.mi - dShift(fc.A, fc.B, fc.H);
-      if (Math.abs(fc.diffI) > TOL) warns.push({w:fc.walls[0].id, t:`${fc.nome}: misura interna totale ${f2(fc.mi)} m${REJ.has('f:' + fc.key) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}, ${fc.sumInt != null ? 'dalla somma dei tratti e dei tramezzi' : 'nel disegno'} viene ${f2(ref)} m, differenza ${fc.diffI > 0 ? '+' : ''}${Math.round(fc.diffI * 100)} cm.`}); }
+      if (Math.abs(fc.diffI) > TOL) warns.push({w:fc.walls[0].id, k:'f:' + fc.key, t:`${fc.nome}: misura interna totale ${f2(fc.mi)} m${REJ.has('f:' + fc.key) ? ' NON APPLICATA (non torna con le misure inserite prima)' : ''}, ${fc.sumInt != null ? 'dalla somma dei tratti e dei tramezzi' : 'nel disegno'} viene ${f2(ref)} m, differenza ${fc.diffI > 0 ? '+' : ''}${Math.round(fc.diffI * 100)} cm.`}); }
     if (fc.mis > 0) { const ref = fc.sum != null ? fc.sum : fc.tot; fc.diff = ref - fc.mis - dShift(fc.A, fc.B, fc.H);
       const r = fc.ext;   // la verifica esterna è segnalata dalla faccia esterna (vedi sopra); quella intera non è tra i lati e si segnala qui
       if (r.intero) { r.diff = r.face - r.mis - dShift(fc.A, fc.B, fc.H);
@@ -1754,7 +1792,7 @@ function geometry(pl) {
         pcs.push({a, b, len:b - a, nx, pv, last, meas, known, diff:meas >= 0 ? (b - a) - meas : 0}); }
       const ch = {w, I, sg, key, comp, pcs, os}; ochains.push(ch);
       const lp = pcs[n]; if (lp.meas >= 0 && Math.abs(lp.diff) > TOL) { const nm = comp >= 0 && comps[comp].rec ? ' · ' + comps[comp].rec.nome : '';
-        warns.push({w:w.id, t:`Muro obliquo (${tipoNome(w)}${nm}): ultima parziale misurata ${f2(lp.meas)} m${REJ.has('l:' + key) ? ' NON APPLICATA (non torna con le misure inserite prima, che restano bloccate)' : ''}, dal disegno viene ${f2(lp.len)} m (${lp.diff > 0 ? '+' : ''}${Math.round(lp.diff * 100)} cm). Controlla le parziali e le larghezze dei vani di questo muro.`}); } }); });
+        warns.push({w:w.id, k:'l:' + key, t:`Muro obliquo (${tipoNome(w)}${nm}): ultima parziale misurata ${f2(lp.meas)} m${REJ.has('l:' + key) ? ' NON APPLICATA (non torna con le misure inserite prima, che restano bloccate)' : ''}, dal disegno viene ${f2(lp.len)} m (${lp.diff > 0 ? '+' : ''}${Math.round(lp.diff * 100)} cm). Controlla le parziali e le larghezze dei vani di questo muro.`}); } }); });
   const nonMis = pl.walls.filter(w => !covered.has(w.id) && !(num(w.mis) > 0) && !oblChain(pl, w)).length;
   return {errs, warns, T, walls, lines, tris, fills, wedges, fpolys, oblCorr:GG.oblCorr || new Map(), oblFace:GG.oblFace || new Map(), ops, comps, bbox:bb, compAt, resid, facs, wOut, runs, nonMis, dims, oblBad, ochains};
 }
@@ -2708,8 +2746,8 @@ function openRilievo(r) { clearTimeout(tSave); if (!R.demo) arcPut(R); R = r; ui
 const quando = iso => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'}); };
 window.addEventListener('beforeunload', e => { clearTimeout(tSave); if (!R.demo) arcPut(R); if (R.unexp && !R.demo) { e.preventDefault(); e.returnValue = ''; } });
 function undemo() { if (R.demo) { R.demo = false; R.id = uid(); R.nome = R.nome === 'Esempio' ? 'Esempio (modificato)' : R.nome; } }
-function pushUndo() { const s = JSON.stringify(piano()); ui.redo = []; if (ui.undo[ui.undo.length - 1] !== s) ui.undo.push(s); if (ui.undo.length > 60) ui.undo.shift(); undemo(); }
-function undo() { const cur = JSON.stringify(piano()); let s = ui.undo.pop(); while (s === cur && ui.undo.length) s = ui.undo.pop(); if (!s || s === cur) { toast('Niente da annullare.'); return; } (ui.redo = ui.redo || []).push(cur); R.piani[R.cur] = JSON.parse(s); ui.sel = null; update(true); }
+function pushUndo() { const s = JSON.stringify(piano()); ui.prioMsg = null; ui.redo = []; if (ui.undo[ui.undo.length - 1] !== s) ui.undo.push(s); if (ui.undo.length > 60) ui.undo.shift(); undemo(); }
+function undo() { const cur = JSON.stringify(piano()); let s = ui.undo.pop(); while (s === cur && ui.undo.length) s = ui.undo.pop(); if (!s || s === cur) { toast('Niente da annullare.'); return; } (ui.redo = ui.redo || []).push(cur); R.piani[R.cur] = JSON.parse(s); ui.sel = null; ui.prioMsg = null; update(true); }
 function redo() { const cur = JSON.stringify(piano()); let s = (ui.redo || []).pop(); while (s === cur && ui.redo.length) s = ui.redo.pop(); if (!s || s === cur) { toast('Niente da ripetere.'); return; } if (ui.undo[ui.undo.length - 1] !== cur) ui.undo.push(cur); R.piani[R.cur] = JSON.parse(s); ui.sel = null; update(true); }
 function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type}));
@@ -3778,9 +3816,10 @@ function openInline(hb) {
   const sub = kind === 'pil' ? 'Pilastro · distanza dal muro ' + (hb.ax === 'x' ? (hb.s > 0 ? 'a sinistra' : 'a destra') : (hb.s > 0 ? 'sotto' : 'sopra')) : kind === 'ob' ? (() => { const w = pl.walls.find(x => x.id === hb.id); return 'Muro obliquo · lunghezza ' + (w && w.rif === 'est' ? 'della faccia esterna' : w && w.rif === 'asse' ? "dell'asse" : 'della faccia interna'); })() : kind === 'par' ? 'Parallela · distanza dalla linea' : kind === 'il' ? 'Linea · lunghezza (resta fermo il punto da cui sei partito)' : kind === 'sp' ? (hb.side === 'a' ? 'Parziale · dal muro al primo gradino (o al bordo della scala)' : 'Parziale · dalla scala al muro') : kind === 'w' ? (() => { const ap = apOf(hb.ap); return ap && ap.tipo === 'finestra' && ap.inc ? 'Finestra incassata · luce (parte stretta, dove sta l\'infisso)' : 'Larghezza del vano'; })() : kind === 'w2' ? 'Finestra incassata · larghezza della parte larga' : kind === 'ris' ? (() => { const f = dimAp(pl, hb.ap), I = f && G.T.info.get(f.w.id); return 'Finestra incassata · risega ' + (I && !I.H ? 'in basso' : 'a sinistra') + ': dal bordo largo al bordo della luce'; })() : kind === 'q' ? ((pl.dims || []).some(x => x.id === hb.id && x.dg) ? 'Diagonale tra due spigoli' : 'Quota libera') : kind === 'p' ? (hb.last ? 'Parziale · ultimo tratto del lato' : 'Parziale · tratto di muro') : hb.fac ? 'Totale esterno della facciata' :
     (() => { const r = (G.runs || []).find(x => x.key === hb.key); if (!r) return 'Lato del muro'; const c = r.comp >= 0 && G.comps[r.comp] && G.comps[r.comp].rec ? ' · ' + G.comps[r.comp].rec.nome : ''; return (r.chain ? 'Totale del lato · ' : '') + tipoNome(r.walls[0]) + ', ' + latoNome(r) + c; })();
   const gdx = ui.guide ? `Misura guidata · ${ui.guide.left} da prendere · ` : '';
+  const prK = kind === 'r' ? 'r:' + hb.key : kind === 'q' ? 'q:' + hb.id : kind === 'ob' ? 'o:' + hb.id : kind === 'p' && hb.last ? 'l:' + hb.rk : null;
   const pop = document.createElement('div'); pop.id = 'inl'; pop.className = 'mpop' + (ui.guide ? ' guide ' + (ui.guide.px > window.innerWidth / 2 ? 'gl' : 'gr') : '');
   pop.innerHTML = `<div class="mbox" role="dialog" aria-label="Modifica misura"><div class="mhd"><div><div class="mt">Modifica misura</div><div class="ms">${esc(gdx + sub)}</div></div><button class="mx" data-k="x" aria-label="Chiudi">✕</button></div>
-    <div class="mval"><span id="mvTxt"></span><span class="mu">m</span></div><div class="mhint">${ph !== 'm' ? 'Valore proposto: ' + esc(ph.replace('prop. ', '')) + ' m' : 'Scrivi la misura presa'}</div>
+    <div class="mval"><span id="mvTxt"></span><span class="mu">m</span></div><div class="mhint">${ph !== 'm' ? 'Valore proposto: ' + esc(ph.replace('prop. ', '')) + ' m' : 'Scrivi la misura presa'}</div>${prioHtml(pl, prK, true)}
     <div class="mkeys">${['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k => `<button data-k="${k}" class="${k === ',' || k === '⌫' ? 'mk2' : ''}">${k}</button>`).join('')}</div>
     <div class="mfoot">${ui.guide ? '<button class="mskip" data-k="skip">Salta</button>' : ''}${old ? '<button class="mdel" data-k="del">Togli misura</button>' : ''}<button class="mok" data-k="ok">Applica</button></div></div>`;
   document.body.appendChild(pop); ui.inl = {key:hbKey(hb)}; draw();
@@ -3828,7 +3867,7 @@ function openInline(hb) {
   pop.addEventListener('commit', () => commit());
   pop.addEventListener('pointerdown', e => { if (e.target === pop) { e.preventDefault(); close(); } });
   pop.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
-    if (k === 'x') close(); else if (k === 'skip') close(true); else if (k === 'ok') commit(); else if (k === 'del') commit(''); else key(k); });
+    if (k === 'x') close(); else if (k === 'skip') close(true); else if (k === 'ok') commit(); else if (k === 'del') commit(''); else if (k === 'prio') { close(); daPriorita(pl, prK); } else key(k); });
   show();
 }
 
@@ -4794,9 +4833,9 @@ function updInfo() {
 }
 function renderMsgs() {
   const el = $('#msgs'); if (!el) return;
-  const m = x => `<div class="msg ${x.c}" ${x.w ? `data-selw="${x.w}"` : ''}>${esc(x.t)}</div>`;
+  const pl = piano(), m = x => `<div class="msg ${x.c}" ${x.w ? `data-selw="${x.w}"` : ''}>${esc(x.t)}${prioHtml(pl, x.k)}</div>`;
   const list = [...G.errs.map(x => ({...x, c:'e'})), ...G.warns.map(x => ({...x, c:'w'}))];
-  el.innerHTML = `<div class="cardh">Controlli</div>` + (piano().walls.length ? (list.map(m).join('') || '<div class="msg o">Nessuna incongruenza evidente.</div>') : '<div class="mut">Ancora nessun muro.</div>');
+  el.innerHTML = `<div class="cardh">Controlli</div>` + (ui.prioMsg ? `<div class="msg o">${esc(ui.prioMsg)}</div>` : '') + (piano().walls.length ? (list.map(m).join('') || '<div class="msg o">Nessuna incongruenza evidente.</div>') : '<div class="mut">Ancora nessun muro.</div>');
 }
 function setW(w, path, v) { const ps = path.split('.'); if (path === 'dm') delete w.dma; if (ps[0] === 'ap') { const x = w.ap.find(y => y.id === ps[1]); if (x) { x[ps[2]] = v;
   if (ps[2] === 'd') { delete x.pos; if (String(v).trim()) delete x.dp; } if (ps[2] === 'l' && String(v).trim()) delete x.lp;
@@ -5119,6 +5158,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-rmink]') && ui.sel && ui.sel.k === 'ink') { const pl = piano(); pushUndo(); pl.ink = (pl.ink || []).filter(k => k.id !== ui.sel.id); ui.sel = null; draw(); renderSide(); save(); return; }
   const ra = e.target.closest('[data-rmsel]'); if (ra && ui.sel && ui.sel.k === 'a') { const w = piano().walls.find(x => x.id === ui.sel.id); if (w) { pushUndo(); w.ap = (w.ap || []).filter(x => x.id !== ui.sel.ap); ui.sel = null; ui.selAp = null; update(true); toast('Vano eliminato.'); } return; }
   const gw = e.target.closest('[data-gowall]'); if (gw && ui.sel && ui.sel.k === 'a') { ui.focusAp = ui.sel.ap; ui.sel = {k:'w', id:ui.sel.id}; ui.selAp = null; draw(); renderSide(); return; }
+  const pr = e.target.closest('[data-prio]'); if (pr) { daPriorita(piano(), pr.dataset.prio); return; }
   const sw = e.target.closest('[data-selw]'); if (sw) { ui.sel = {k:'w', id:sw.dataset.selw}; ui.mode = 'select'; updTools(); draw(); renderSide(); return; }
   const id = e.target.id, pl = piano();
   if (id === 'bUndo') return undo();

@@ -3,6 +3,13 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
+## 4 dicembre 2026 — Misure: priorità e spiegazione del conflitto
+- **Prima:** una misura che non tornava con quelle scritte prima restava rossa «NON APPLICATA» e basta: non si capiva con chi era in contrasto e l'unico modo per farla valere era togliere le altre.
+- **Ora la spiegazione:** nei Controlli e nella finestra «Modifica misura» (toccando la casella rossa) l'app scrive con quali misure già scritte è in contrasto, per esempio «Con 3,40 m e 5,50 m (già scritte) questo tratto viene 9,00 m; tu hai scritto 9,40 m: differenza 0,40 m». Per le quote libere e i muri obliqui dice solo la differenza.
+- **Ora il tasto «Dai priorità a questa misura»:** porta quella misura in cima all'ordine, così comanda lei. Cedono le altre che non tornano con lei: l'app le elenca con i loro valori («Messe da parte al suo posto (NON APPLICATE): …») e la nota resta nei Controlli finché fai altro. **Annulla** rimette tutto com'era.
+- Le misure esterne non hanno il tasto: le interne comandano sempre, le esterne servono solo da verifica.
+- Rilievi senza misure respinte: niente cambia. Dati dei rilievi invariati (cambia solo l'ordine `mord`, già salvato). Prova nuova: `test/priorita.js`.
+
 ## 1 dicembre 2026 — Il codice dell'app nel grafo di graphify
 - graphify non legge i file `.html`: nel grafo non c'era il codice dell'app.
 - `grafo/estrai.js` copia il codice di `index.html` in `grafo/app.js`, con gli stessi numeri di riga. La copia serve solo al grafo, non va modificata e l'app non cambia.
