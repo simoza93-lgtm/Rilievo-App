@@ -3,33 +3,10 @@
 Le modifiche più recenti stanno in cima. Il registro completo fino al 9 novembre 2026 (valori, regole del
 rilievo, simbologia, scale, script) è nel documento: https://claude.ai/artifact/KUbyUVj8aMznhWUcgayYdo
 
-## 4 dicembre 2026 — Misure: priorità e spiegazione del conflitto
-- **Prima:** una misura che non tornava con quelle scritte prima restava rossa «NON APPLICATA» e basta: non si capiva con chi era in contrasto e l'unico modo per farla valere era togliere le altre.
-- **Ora la spiegazione:** nei Controlli e nella finestra «Modifica misura» (toccando la casella rossa) l'app scrive con quali misure già scritte è in contrasto, per esempio «Con 3,40 m e 5,50 m (già scritte) questo tratto viene 9,00 m; tu hai scritto 9,40 m: differenza 0,40 m». Per le quote libere e i muri obliqui dice solo la differenza.
-- **Ora il tasto «Dai priorità a questa misura»:** porta quella misura in cima all'ordine, così comanda lei. Cedono le altre che non tornano con lei: l'app le elenca con i loro valori («Messe da parte al suo posto (NON APPLICATE): …») e la nota resta nei Controlli finché fai altro. **Annulla** rimette tutto com'era.
-- Le misure esterne non hanno il tasto: le interne comandano sempre, le esterne servono solo da verifica.
-- Rilievi senza misure respinte: niente cambia. Dati dei rilievi invariati (cambia solo l'ordine `mord`, già salvato). Prova nuova: `test/priorita.js`.
-
-## 4 dicembre 2026 — Misura guidata stanza per stanza e controllo di chiusura
-- **«Prossima» ora lavora una stanza alla volta:** chiede tutte le misure della stanza (lati, parziali, larghezze dei vani, diagonali ancora vuote) e solo dopo passa a quella più vicina. Si parte dall'ambiente selezionato; senza selezione, da quello in basso a sinistra (prima partiva da quello in alto). Le misure già scritte o ricavate non si richiedono; quelle saltate restano da fare.
-- **Dove si legge:** il tasto «Prossima» diventa «Ambiente 3: 4 di 7» (misure fatte, scritte o ricavate, sul totale di quando sei entrato nella stanza) e la stessa scritta sta nella finestra «Modifica misura» al posto di «N da prendere». La stanza in corso è colorata di azzurro nel disegno.
-- **Controllo a fine stanza:** quando la stanza non ha più misure da prendere compare un avviso: «Ambiente 3 chiude: scarto 0,02 m» oppure «Ambiente 3 non chiude: mancano 0,15 m sui lati orizzontali (4,05 m e 3,90 m)». Si confrontano i lati opposti (somma dei lati con la stanza sopra contro quelli con la stanza sotto, e lo stesso a destra e a sinistra) con le sole misure (scritte o ricavate da quelle scritte, mai dal disegno), tolleranza 0,03 m. Un dente automatico (`w.dma`) tra i muri della stanza spiega la differenza che porta e l'avviso lo dice «(con un dente di 0,15 m)». Una misura scritta che non torna con le altre (rossa, «NON APPLICATA») o una diagonale che non combacia fanno dire «non chiude». Se un lato non ha misura l'asse non si giudica; se non resta niente da giudicare, niente avviso.
-- Se una misura resta saltata nella stanza, l'avviso non compare. Le misure libere (`ui.mlib`) non cambiano come funziona la guida.
-- Prova nuova: `test/guidastanza.js` (tre stanze in fila, partenza dalla selezionata, misura saltata, dente, diagonale giusta e storta). Cambiano di proposito gli attesi di `mn` e `totali` (nel titolo della finestra «N da prendere» diventa «Ambiente: x di y»).
-
 ## 1 dicembre 2026 — Il codice dell'app nel grafo di graphify
 - graphify non legge i file `.html`: nel grafo non c'era il codice dell'app.
 - `grafo/estrai.js` copia il codice di `index.html` in `grafo/app.js`, con gli stessi numeri di riga. La copia serve solo al grafo, non va modificata e l'app non cambia.
 - Si aggiorna tutto con `npm run grafo`.
-
-## 3 dicembre 2026 — Misure libere, tappa 1: denti automatici
-- **Prima:** se disegnavi il perimetro con un muro unico e poi misuravi una stanza più larga di quella sotto o sopra (dente esterno), la seconda misura restava rossa «NON APPLICATA».
-- **Ora:** una misura che non torna **solo perché lo schizzo teneva due muri in linea** vale lo stesso: l'app sposta di lato il muro della differenza (dente) e te lo dice nei Controlli («Dente di 0,15 m creato da solo…»). Se togli la misura, il dente sparisce. Le misure già scritte non cambiano.
-- Il dente nasce sopra i 3 cm (sotto è «fuori squadra accettato», come prima), **senza limite**: oltre 0,50 m l'avviso dice «È un dente grande: ricontrolla la misura» (può essere un errore di battuta). Un muro già legato ad altre misure non viene spostato da solo.
-- **Correzione (stesso giorno):** con la stanza sopra più larga di 0,50 m (es. sotto 7,50 m, sopra 8,00 m) il dente non nasceva; ora non c'è più limite. Il raccordo del dente continua il tramezzo che arriva lì, così la misura sul tramezzo (da un muro all'altro) torna e resta scritta nella sua casella. Prova `dentiauto` con questo caso.
-- **Tornare indietro:** Impostazioni → Misure → togli la spunta a «Misure libere»: il calcolo torna quello di prima. Versione intera di prima su GitHub: ramo `versione-stabile-2026-12-03`.
-- Nel rilievo Clementoni (piano terra) le misure rosse passano da 17 a 13. Quelle che restano sono catene di misure in contrasto tra loro dove serve un dente in mezzo (tappa 2: nodo diviso).
-- I muri spostati da soli hanno `dma` accanto a `dm` (formato dei rilievi invariato per le versioni precedenti: lo vedono come uno spostamento fatto a mano). Prova nuova: `test/dentiauto.js`.
 
 ## 30 novembre 2026 — Sezioni: quote e scritte a distanza fissa dalla linea più esterna
 - Le quote orizzontali (a 1,00 m, poi ogni 0,70 m), quelle verticali (a 1,00 m e il totale a 2,00 m), i livelli e i nomi dei piani ora partono dall'**ingombro vero** del disegno: muri, solai, scale, ascensore e quello che si vede oltre la linea. Prima partivano dai soli muri tagliati e una scala o un pezzo che sporgeva finiva sopra le quote. Vale per lo schermo, la scheda PDF e lo script AutoCAD (origine 0,0 sull'ingombro vero).

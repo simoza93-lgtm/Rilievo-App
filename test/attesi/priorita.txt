@@ -1,8 +1,0 @@
-due_misure {"prima":{"Xte":["X"],"ordine":["prima","X"]},"Xione":"Con 9,40 m (Xrale, lato sopra) (già X) questo tratto viene 9,40 m; tu hai X 9,55 m: Xnza 0,15 m.","nei_Xli":true,"tasto_sulla_prima":true}
-dopo_il_tasto {"Xte":["prima"],"ordine":["X","prima"],"Xio":"Ora X la misura 9,55 m (Xrale, lato sotto). Messe da parte al suo posto (NON APPLICATE): 9,40 m (Xrale, lato sopra). Per X Xo usa Annulla.","nei_Xli":"Ora X la misura 9,55 m (Xrale, lato sotto). Messe da parte al suo posto (NON APPLICATE): 9,40 m (Xrale, lato sopra). Per X Xo usa Annulla.","Xione_ora":"Con 9,55 m (Xrale, lato sotto) (già X) questo tratto viene 9,55 m; tu hai X 9,40 m: Xnza 0,15 m."}
-dopo_X {"Xte":["X"],"ordine":["prima","X"],"Xio":null}
-Xa {"testo":"Con 9,40 m (Xrale, lato sopra) (già X) questo tratto viene 9,40 m; tu hai X 9,55 m: Xnza 0,15 m.\nDai Xà a questa misura"}
-dopo_Xa {"Xa_chiusa":true,"Xte":["prima"],"ordine":["X","prima"]}
-senza_Xti {"Xte":0,"tasti":0}
-catena {"Xte":0,"testo":"Con 3,40 m (Xrale, lato sopra) e 5,50 m (Xrale, lato sopra) (già X) questo tratto viene 9,00 m; tu hai X 9,40 m: Xnza 0,40 m."}
-errors []

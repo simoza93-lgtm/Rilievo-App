@@ -1,17 +1,17 @@
-# Graph Report - Rilievo-App  (2026-12-03)
+# Graph Report - Rilievo GitHub  (2026-12-01)
 
 ## Corpus Check
-- 125 files · ~280,240 words
+- 122 files · ~272,097 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .webmanifest 1, .dxf 1)
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .dxf 2, .webmanifest 1)
 
 ## Summary
-- 958 nodes · 2490 edges · 122 communities (36 shown, 86 thin omitted)
+- 936 nodes · 2423 edges · 115 communities (30 shown, 85 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c435bb11`
+- Built from commit: `250862d1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,35 +19,35 @@
 - sezione.js
 - playwright
 - Prodotto, DXF e pubblicazione
-- toast
+- draw
 - Configurazione npm e test
 - Gruppo 5
 - Gruppo 6
 - impostazionipiani.js
-- Ponytail
+- run.js
 - ext3.js
-- anta3.js
+- ang2.js
 - Prova apfit.js
 - anta.js
-- bindCanvas
+- Prova balc.js
 - filo3.js
 - Prova balc3.js
-- run.js
+- ref_fs
 - Prova boxporta.js
 - dxf2.js
-- mano.js
-- obliqui.js
+- anta3.js
+- apobl.js
 - Prova ext1.js
 - Prova ext2.js
 - bg.js
 - incassata.js
 - full.js
 - incrocio.js
-- orto.js
+- dx.js
 - Prova layer.js
 - Prova lift.js
 - pianer.js
-- sezione2.js
+- eliminaambiente.js
 - linea.js
 - balc2.js
 - inclina.js
@@ -56,22 +56,22 @@
 - Prova p4.js
 - Prova p5.js
 - Prova paral.js
-- allinea.js
-- mn.js
-- ang2.js
-- apobl.js
+- orto.js
+- porte.js
+- linee.js
+- rot.js
 - piani.js
-- dx.js
+- mano.js
 - pilastro.js
 - Prova scasc.js
-- scheda.js
+- Prova scheda.js
 - quotefuori.js
 - pop.js
 - scalepan.js
 - sagoma.js
 - scheda2.js
-- stairPrims
-- eliminaambiente.js
+- r4
+- split2.js
 - Prova taglia.js
 - scp.js
 - Prova win4.js
@@ -79,76 +79,69 @@
 - Gruppo 60
 - Prova sw.js
 - totali.js
-- draw
-- gradini.js
-- WX
+- shot37.js
+- spessore.js
+- tbar.js
 - shot41.js
-- shot35.js
+- app.js
 - shot39.js
 - split.js
 - zoom.js
 - ang.js
 - bk.js
 - diagonali.js
-- sezTap
-- linee.js
+- dxf.js
+- gradini.js
 - grafica.js
 - porte.js
 - scalegr.js
 - selsing.js
-- zoomambiente.js
-- rot.js
-- pacchetto.js
-- spessore.js
+- anello.js
+- portastrombata.js
+- ringhiera.js
+- solai.js
 - gnporta.js
 - CLAUDE.md
 - spostapiani.js
 - spostasel.js
 - sezione3.js
 - sezione6.js
-- layPanHtml
+- sezione4.js
 - sezione7.js
 - oblconv.js
 - num
 - run.js
-- ringhiera.js
+- esc
 - render
-- multi.js
+- creaPacchetto
 - arcPut
-- piano
+- schedaHTML
+- stairPrims
+- sezione5.js
+- dxfMuri
 - salvaPosizione
-- renderCfg
-- undopiano.js
-- shot35.js
 - fuzz.js
 - sezione10.js
-- sezpendente.js
-- sezione8.js
-- spuntiobl.js
+- ftx
+- swerrore.js
+- ref_path
 - posizione.js
 - home.js
 - importmalato.js
 - p1.js
 - shot36.js
 - shot40.js
-- shot38.js
-- dxfPasso1
-- shot37.js
-- sezione4.js
-- ang2.js
-- balc.js
-- tbar.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `playwright` - 116 edges
+1. `playwright` - 113 edges
 2. `draw()` - 74 edges
-3. `piano()` - 70 edges
-4. `bindCanvas()` - 70 edges
-5. `num()` - 65 edges
+3. `bindCanvas()` - 70 edges
+4. `piano()` - 69 edges
+5. `num()` - 60 edges
 6. `renderSide()` - 48 edges
-7. `toast()` - 44 edges
-8. `esc()` - 42 edges
-9. `r4()` - 42 edges
+7. `toast()` - 43 edges
+8. `esc()` - 41 edges
+9. `r4()` - 41 edges
 10. `geometry()` - 39 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -171,19 +164,19 @@
 - **Muri obliqui e correzioni collegate** — registro_muri_obliqui, registro_diagonali_fuori_squadra, registro_sistema_inclinando, registro_script_quote_obliqui [INFERRED 0.85]
 - **Famiglia scale e ascensore** — registro_scale_ascensore, registro_scale_pianerottoli, registro_gradini_ritoccati [INFERRED 0.85]
 
-## Communities (122 total, 86 thin omitted)
+## Communities (115 total, 85 thin omitted)
 
 ### Community 1 - "playwright"
-Cohesion: 0.04
-Nodes (25): playwright, { chromium }, { chromium }, { chromium }, { chromium }, { chromium }, { chromium }, { chromium } (+17 more)
+Cohesion: 0.05
+Nodes (23): playwright, { chromium }, { chromium }, { chromium }, { chromium }, { chromium }, { chromium }, { chromium } (+15 more)
 
 ### Community 2 - "Prodotto, DXF e pubblicazione"
 Cohesion: 0.05
 Nodes (34): Architettura del codice in index.html, finishStroke, genScript(pl), measItems() / misura guidata, solve() minimi quadrati, Pubblicazione GitHub Pages da main, index.html (tutta l'app in un file), Come lavorare con Simone (+26 more)
 
-### Community 3 - "toast"
-Cohesion: 0.14
-Nodes (35): addFotos(), bgCalTap(), bgLoad(), bussola(), daPriorita(), delMulti(), dimAp(), dropGhost() (+27 more)
+### Community 3 - "draw"
+Cohesion: 0.06
+Nodes (128): addFotos(), alliPick(), apLab(), bgCalTap(), bgLoad(), bgSvg(), bindCanvas(), boxAt() (+120 more)
 
 ### Community 4 - "Configurazione npm e test"
 Cohesion: 0.18
@@ -193,15 +186,11 @@ Nodes (10): description, devDependencies, playwright@^1.48.0, name, private, scr
 Cohesion: 0.67
 Nodes (3): Layer fissi (accendi, spegni, blocca), Sagoma di un altro piano e allineamento, Gruppo Disegno: Linea, Costruzione, Parallela, Taglia, Estendi
 
-### Community 8 - "Ponytail"
+### Community 8 - "run.js"
 Cohesion: 0.40
 Nodes (4): Before you write, Levels, Ponytail, The smallest complete change
 
-### Community 13 - "bindCanvas"
-Cohesion: 0.18
-Nodes (16): bindCanvas(), boxAt(), inkDritta(), inkHold(), inkLive(), inkSave(), inkW(), lnLive() (+8 more)
-
-### Community 16 - "run.js"
+### Community 16 - "ref_fs"
 Cohesion: 0.22
 Nodes (6): { chromium }, fs, OUT, { chromium }, fs, OUT
 
@@ -209,87 +198,67 @@ Nodes (6): { chromium }, fs, OUT, { chromium }, fs, OUT
 Cohesion: 0.28
 Nodes (5): casa(), { chromium }, LW(), LY, rc()
 
-### Community 42 - "ang2.js"
-Cohesion: 0.21
-Nodes (13): diagItems(), focusComps(), guideCount(), guideEtichetta(), guideList(), guideNext(), hbKey(), stanzaChiude() (+5 more)
+### Community 54 - "r4"
+Cohesion: 0.09
+Nodes (63): addSegment(), anchorStair(), applyAnchor(), applyDm(), attachEnds(), autoFilo(), cleanTiny(), closedByShortWalls() (+55 more)
 
-### Community 54 - "stairPrims"
-Cohesion: 0.20
-Nodes (11): arcPts(), clipPath(), mkArrow(), noEd(), quoteFuori(), stairHits(), stairPrims(), stairSvg() (+3 more)
-
-### Community 63 - "draw"
-Cohesion: 0.13
-Nodes (29): bgSvg(), dimAt(), draw(), edHandleAt(), edSnapPt(), estendiTap(), flipAt(), flipBtns() (+21 more)
-
-### Community 65 - "WX"
-Cohesion: 0.20
-Nodes (19): alliPick(), closeInline(), doorAt(), edMove(), ghostAt(), hit(), inclPick(), newNote() (+11 more)
-
-### Community 67 - "shot35.js"
+### Community 67 - "app.js"
 Cohesion: 0.04
-Nodes (63): adj(), ambFuori(), AP_ICO, AP_KIND, AP_SHORT, apriPacchetto(), ASC_PS, bgC() (+55 more)
+Nodes (66): adj(), AP_ICO, AP_KIND, AP_SHORT, apPanHtml(), apriPacchetto(), ASC_PS, bgC() (+58 more)
 
-### Community 74 - "sezTap"
-Cohesion: 0.23
-Nodes (12): csHidden(), dimSnap(), inkEnd(), inkSnapPt(), lnEnd(), lnSegs(), lnSnap(), segNear() (+4 more)
-
-### Community 82 - "pacchetto.js"
+### Community 82 - "ringhiera.js"
 Cohesion: 0.20
 Nodes (5): { chromium }, fs, OUT, path, zlib
 
-### Community 90 - "layPanHtml"
-Cohesion: 0.19
-Nodes (13): apPanHtml(), layPanHtml(), lLk(), lOff(), lSt(), LY_EYE(), LY_LK(), panItems() (+5 more)
-
 ### Community 93 - "num"
-Cohesion: 0.06
-Nodes (112): addSegment(), anchorStair(), apAnchors(), apFace(), applyAnchor(), applyDm(), apPt(), attachEnds() (+104 more)
+Cohesion: 0.08
+Nodes (60): ambFuori(), apAnchors(), apFace(), apFields(), apPt(), axC(), detD(), detSet() (+52 more)
 
 ### Community 94 - "run.js"
 Cohesion: 0.18
 Nodes (8): all, args, ATT, fs, only, path, { spawnSync }, upd
 
-### Community 95 - "ringhiera.js"
-Cohesion: 0.08
-Nodes (44): altPiano(), apFields(), apLab(), apriPiani(), calcoli(), campo(), cArea(), dimTxt() (+36 more)
+### Community 95 - "esc"
+Cohesion: 0.12
+Nodes (26): altPiano(), apriPiani(), calcoli(), campo(), cArea(), dimTxt(), domandaPiani(), dxfPasso1() (+18 more)
 
 ### Community 96 - "render"
-Cohesion: 0.09
-Nodes (25): apriMappe(), cambiaPiano(), chiediOSM(), datiRilievo(), eliminaPiano(), livPag(), nomeVia(), posOk() (+17 more)
-
-### Community 97 - "multi.js"
 Cohesion: 0.10
-Nodes (39): ascii(), chiediScript(), controlliPiani(), crc32(), creaPacchetto(), download(), exportZip(), faiScript() (+31 more)
+Nodes (26): aggiungiPiano(), applicaDef(), applicaTema(), arcPts(), cambiaPiano(), datiRilievo(), defApp(), eliminaPiano() (+18 more)
+
+### Community 97 - "creaPacchetto"
+Cohesion: 0.17
+Nodes (24): ascii(), chiediScript(), controlliPiani(), crc32(), creaPacchetto(), download(), exportZip(), faiScript() (+16 more)
 
 ### Community 98 - "arcPut"
-Cohesion: 0.17
-Nodes (21): apriDisegno(), arcDel(), arcGet(), arcIndex(), arcPut(), arcWriteIndex(), blank(), closeFly() (+13 more)
+Cohesion: 0.16
+Nodes (22): apriDisegno(), arcDel(), arcGet(), arcIndex(), arcPut(), arcWriteIndex(), blank(), closeFly() (+14 more)
 
-### Community 99 - "piano"
-Cohesion: 0.33
-Nodes (12): gomAt(), inkAt(), inkDist(), inkLay(), lUse(), nordAt(), noteAt(), piano() (+4 more)
+### Community 99 - "schedaHTML"
+Cohesion: 0.16
+Nodes (18): genScriptSez(), renderSez(), schedaFoto(), schedaHTML(), sezBox(), sezCard(), sezDati(), sezioneSvg() (+10 more)
 
-### Community 100 - "salvaPosizione"
-Cohesion: 0.17
-Nodes (13): aggiungiPiano(), liftShape(), livello(), sezApertura(), sezAsse(), sezInc(), sezioneDati(), sezMerge() (+5 more)
+### Community 100 - "stairPrims"
+Cohesion: 0.11
+Nodes (26): clipPath(), dxfCrea(), dxfScalaU(), edChecks(), edPed(), liftShape(), mkArrow(), newStair() (+18 more)
 
-### Community 101 - "renderCfg"
-Cohesion: 0.33
-Nodes (7): applicaDef(), applicaTema(), defApp(), renderCfg(), setDef(), studioTxt(), temaScelto()
-
-### Community 102 - "undopiano.js"
+### Community 102 - "dxfMuri"
 Cohesion: 0.19
 Nodes (13): cross2(), dxfDisegna(), dxfGrp(), dxfGruppi(), dxfInfissi(), dxfMuri(), dxfPasso2(), dxfProposta() (+5 more)
 
-### Community 106 - "sezpendente.js"
+### Community 103 - "salvaPosizione"
+Cohesion: 0.18
+Nodes (11): apriMappe(), chiediOSM(), nomeVia(), posOk(), proponiIndirizzo(), riquadroPos(), salvaPosizione(), updExpBadge() (+3 more)
+
+### Community 106 - "ftx"
 Cohesion: 0.22
 Nodes (11): bgDel(), bgGet(), bgPut(), bgUrl(), fdb(), fDel(), fDelRil(), fList() (+3 more)
 
-### Community 107 - "sezione8.js"
+### Community 107 - "swerrore.js"
 Cohesion: 0.22
 Nodes (7): { chromium }, fs, http, path, ROOT, srv, TIPI
 
-### Community 108 - "spuntiobl.js"
+### Community 108 - "ref_path"
 Cohesion: 0.33
 Nodes (4): fs, out, path, righe
 
@@ -319,23 +288,23 @@ Nodes (3): { chromium }, fs, OUT
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `finishStroke`, `sw.js service worker`, `Pubblicazione GitHub Pages da main`, `Parziali (spigolo-vano-spigolo)`, `Salvataggio localStorage e IndexedDB` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 332 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **86 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 325 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **85 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `playwright` connect `playwright` to `sezione.js`, `Configurazione npm e test`, `impostazionipiani.js`, `ext3.js`, `anta3.js`, `Prova apfit.js`, `anta.js`, `filo3.js`, `Prova balc3.js`, `run.js`, `Prova boxporta.js`, `dxf2.js`, `mano.js`, `obliqui.js`, `Prova ext1.js`, `Prova ext2.js`, `bg.js`, `incassata.js`, `full.js`, `incrocio.js`, `orto.js`, `Prova layer.js`, `Prova lift.js`, `pianer.js`, `sezione2.js`, `linea.js`, `balc2.js`, `inclina.js`, `split2.js`, `nodi.js`, `Prova p4.js`, `Prova p5.js`, `Prova paral.js`, `allinea.js`, `mn.js`, `apobl.js`, `piani.js`, `dx.js`, `pilastro.js`, `Prova scasc.js`, `scheda.js`, `quotefuori.js`, `pop.js`, `scalepan.js`, `sagoma.js`, `scheda2.js`, `eliminaambiente.js`, `Prova taglia.js`, `scp.js`, `Prova win4.js`, `totali.js`, `gradini.js`, `shot41.js`, `shot39.js`, `split.js`, `zoom.js`, `ang.js`, `bk.js`, `diagonali.js`, `linee.js`, `grafica.js`, `porte.js`, `scalegr.js`, `selsing.js`, `zoomambiente.js`, `rot.js`, `pacchetto.js`, `spessore.js`, `gnporta.js`, `spostapiani.js`, `spostasel.js`, `sezione3.js`, `sezione6.js`, `sezione7.js`, `oblconv.js`, `shot35.js`, `fuzz.js`, `sezione10.js`, `sezione8.js`, `posizione.js`, `home.js`, `importmalato.js`, `p1.js`, `shot36.js`, `shot40.js`, `shot38.js`, `dxfPasso1`, `shot37.js`, `sezione4.js`, `ang2.js`, `balc.js`, `tbar.js`?**
+- **Why does `playwright` connect `playwright` to `sezione.js`, `Configurazione npm e test`, `impostazionipiani.js`, `ext3.js`, `ang2.js`, `Prova apfit.js`, `anta.js`, `Prova balc.js`, `filo3.js`, `Prova balc3.js`, `ref_fs`, `Prova boxporta.js`, `dxf2.js`, `anta3.js`, `apobl.js`, `Prova ext1.js`, `Prova ext2.js`, `bg.js`, `incassata.js`, `full.js`, `incrocio.js`, `dx.js`, `Prova layer.js`, `Prova lift.js`, `pianer.js`, `eliminaambiente.js`, `linea.js`, `balc2.js`, `inclina.js`, `split2.js`, `nodi.js`, `Prova p4.js`, `Prova p5.js`, `Prova paral.js`, `orto.js`, `porte.js`, `linee.js`, `rot.js`, `piani.js`, `mano.js`, `pilastro.js`, `Prova scasc.js`, `Prova scheda.js`, `quotefuori.js`, `pop.js`, `scalepan.js`, `sagoma.js`, `scheda2.js`, `split2.js`, `Prova taglia.js`, `scp.js`, `Prova win4.js`, `totali.js`, `shot37.js`, `spessore.js`, `tbar.js`, `shot41.js`, `shot39.js`, `split.js`, `zoom.js`, `ang.js`, `bk.js`, `diagonali.js`, `dxf.js`, `gradini.js`, `grafica.js`, `porte.js`, `scalegr.js`, `selsing.js`, `anello.js`, `portastrombata.js`, `ringhiera.js`, `solai.js`, `gnporta.js`, `spostapiani.js`, `spostasel.js`, `sezione3.js`, `sezione6.js`, `sezione4.js`, `sezione7.js`, `oblconv.js`, `sezione5.js`, `fuzz.js`, `sezione10.js`, `swerrore.js`, `posizione.js`, `home.js`, `importmalato.js`, `p1.js`, `shot36.js`, `shot40.js`?**
   _High betweenness centrality (0.155) - this node is a cross-community bridge._
 - **What connects `finishStroke`, `sw.js service worker`, `Pubblicazione GitHub Pages da main` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `playwright` be split into smaller, more focused modules?**
-  _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
-- **Why does `draw()` connect `draw` to `render`, `WX`, `multi.js`, `toast`, `shot35.js`, `piano`, `sezpendente.js`, `ang2.js`, `sezTap`, `bindCanvas`, `stairPrims`, `layPanHtml`, `num`, `ringhiera.js`?**
+  _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
+- **Why does `draw()` connect `draw` to `render`, `creaPacchetto`, `app.js`, `ftx`, `r4`, `num`, `esc`?**
   _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Should `Prodotto, DXF e pubblicazione` be split into smaller, more focused modules?**
   _Cohesion score 0.052564102564102565 - nodes in this community are weakly interconnected._
-- **Should `toast` be split into smaller, more focused modules?**
-  _Cohesion score 0.1411764705882353 - nodes in this community are weakly interconnected._
 - **Should `draw` be split into smaller, more focused modules?**
-  _Cohesion score 0.1330049261083744 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.056840551181102365 - nodes in this community are weakly interconnected._
+- **Should `r4` be split into smaller, more focused modules?**
+  _Cohesion score 0.08653353814644137 - nodes in this community are weakly interconnected._
